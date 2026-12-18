@@ -1,0 +1,50 @@
+# Design system
+
+Source: [core/designsystem](../core/designsystem/src/main/kotlin/io/github/hesoyam/battery/designsystem). Screens use these components instead of raw Material widgets where one exists.
+
+## Principles
+
+- Numbers first. The main value on each screen is large and uses tabular figures, so digits do not jump while updating.
+- Reliability is visible. Measured values can show their confidence (`TrustTag`) and source.
+- Flat surfaces. Hierarchy comes from surface tone and spacing, not shadows.
+- Animations respect the system "Remove animations" setting (`LocalReduceMotion`).
+
+## Colour
+
+Dark and light themes; by default the app follows the system setting, and the user can pick one in Settings.
+
+| Token | Dark | Use |
+|---|---|---|
+| `background` | `#0C0D0F` | Screen |
+| `surface1` / `surface2` / `surface3` | `#141619` / `#1B1E22` / `#24282D` | Panels by emphasis |
+| `textPrimary` / `textSecondary` / `textTertiary` | `#F2F4F5` / `#A3AAB1` / `#6B737B` | Text levels |
+| `accent`, `charge`, `confirmed` | `#D4FF3A` | Charging power, primary actions, confirmed values |
+| `discharge`, `estimated` | `#8FA6FF` | Discharge, estimated values |
+| `possible`, `warm` | `#FFB648` | Weak evidence; battery 38–43 °C |
+| `hot`, `danger` | `#FF5D5D` | Battery 43 °C and above; destructive actions |
+| `cool` / `normal` | `#6CC7FF` / `#7FE0A0` | Battery below 15 °C / 15–38 °C |
+
+The light theme uses the same roles with a darker accent (`#4F6B00`) for contrast. All values: [Color.kt](../core/designsystem/src/main/kotlin/io/github/hesoyam/battery/designsystem/theme/Color.kt).
+
+## Typography
+
+System sans-serif; `mono` is monospace. Number styles (`AppTheme.numbers`): `hero` 76 sp light, `large` 34 sp, `medium` 22 sp, `small` 15 sp, `mono` 13 sp for raw values, all with tabular figures; `unit` 15 sp for unit labels.
+
+## Shapes
+
+Corner radii: 6, 10, 14, 20 (panels) and 28 dp.
+
+## Components
+
+| Component | Purpose |
+|---|---|
+| `Panel` | Base container, tones 0–3, optional click |
+| `MetricCell` | Label, value and unit, or the reason when the value is missing |
+| `TrustTag`, `StatusPill` | Confidence label; live charging state with a pulse |
+| `KeyValueRow`, `SectionLabel`, `Hairline` | Lists of facts |
+| `ChoiceChips`, `InfoState` | Range pickers; empty and waiting states with an action |
+| `PowerGauge` | 270° power arc with an inner level arc and spring animation |
+| `LineChart` | Time series with gaps for missing data, scrub tooltip, optional secondary axis |
+| `BinChart` | Median per bin with a 90th-percentile cap |
+
+Reference screenshots of the components: [app/src/test/screenshots](../app/src/test/screenshots).

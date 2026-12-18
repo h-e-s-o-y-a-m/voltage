@@ -5,6 +5,17 @@ Researched 2026-12-18. Platform contract (units, sentinels, SELinux, Shizuku) is
 
 Labels: **Fact** = stated in the cited source (code, issue with raw values, vendor page). **Report** = user/developer claim without raw data. **Hypothesis** = inference, needs on-device check. Nothing here was measured on a device for this research.
 
+## Tested devices
+
+Observed by the app's capability probe and instrumented tests on 2026-12-18.
+
+| Device | Android | `CURRENT_NOW` unit | Sign | Other |
+|---|---|---|---|---|
+| Honor BVL-N49 | 17 (API 37) | mA | standard (+ = charging) | Charge counter in mAh; energy counter not supported; cycle count reported; design capacity 5600 mAh from power profile |
+| Xiaomi 15 (24129PN74G) | 16 (API 36) | µA (a 7 000 trickle at 100 % cannot be 7 A) | not determined: the device stayed full on a charger | At 100 % on a charger reports 0 and 7 000–8 000 µA trickle, occasionally 248 000; `CURRENT_AVERAGE` not supported; design capacity 5240 mAh |
+| Xiaomi 17 (25113PN0EG) | 16 (API 36) | not determined | not determined: the device stayed full on a charger | Charge counter in µAh; `CURRENT_AVERAGE` not supported; design capacity 6330 mAh |
+| Motorola edge 50 fusion | 15 (API 35) | not determined | not determined: the device stayed full on a charger | Charge counter in µAh; `CURRENT_AVERAGE` not supported; design capacity 5000 mAh |
+
 ## 1. Why quirks exist
 
 The AOSP health HAL passes `current_now` from the kernel driver to apps without scaling ([healthd BatteryMonitor.cpp](https://android.googlesource.com/platform/system/core/+/refs/heads/main/healthd/BatteryMonitor.cpp)). Whatever unit and sign the vendor driver uses reaches `BATTERY_PROPERTY_CURRENT_NOW`. The contract is µA, positive = charging ([BatteryManager reference](https://developer.android.com/reference/android/os/BatteryManager), [kernel ABI](https://github.com/torvalds/linux/blob/master/Documentation/ABI/testing/sysfs-class-power)).
