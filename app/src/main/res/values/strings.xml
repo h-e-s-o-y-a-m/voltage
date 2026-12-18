@@ -188,7 +188,7 @@
     <string name="live_not_charging_body">The monitor still shows discharge. Connect a charger to watch the charging curve.</string>
     <string name="live_background_note">When you leave this screen, sampling stops unless detailed recording is on.</string>
     <string name="live_input_power">Charger input power</string>
-    <string name="live_input_unavailable">Android does not expose charger input power. A USB-C meter integration is planned; until then only battery-side power is shown.</string>
+    <string name="live_input_unavailable">Android does not expose charger input power, so only battery-side power is shown. Charger input power needs a USB-C meter.</string>
     <string name="history_title">History</string>
     <string name="history_empty_title">No charging sessions yet</string>
     <string name="history_empty_body">Plug in a charger. Every connection is saved as a session, with details if detailed recording is on.</string>
@@ -238,7 +238,7 @@
     <string name="session_charger_add">Add charger…</string>
     <string name="session_charger_name">Charger name, e.g. “65 W GaN + 1 m cable”</string>
     <string name="session_capacity">Capacity estimate</string>
-    <string name="session_capacity_none" formatted="false">This session didn’t qualify for a capacity estimate (needs detailed recording, ≥ 20% gained, no long gaps, 10–45 °C).</string>
+    <string name="session_capacity_none" formatted="false">This session didn’t qualify for a capacity estimate (needs detailed recording, ≥ 20% gained, no long gaps, average temperature 10–45 °C).</string>
     <string name="session_note">Note</string>
     <string name="session_export_raw">Export raw samples (CSV)</string>
     <string name="session_not_found">Session not found. It may have been deleted.</string>
@@ -260,7 +260,7 @@
     <string name="rel_high">High</string>
     <string name="health_estimates_count">Based on %1$d qualifying sessions, spread ±%2$s%%</string>
     <string name="health_collecting_title">Capacity estimate is being learned</string>
-    <string name="health_collecting_body">%1$d of %2$d qualifying sessions so far. A session qualifies when it is recorded in detail, gains at least 20%%, has no long gaps and stays between 10 and 45 °C. A charge from about 20%% to 80%% or more works best.</string>
+    <string name="health_collecting_body">%1$d of %2$d qualifying sessions so far. A session qualifies when it is recorded in detail, gains at least 20%%, has no long gaps and its average temperature is between 10 and 45 °C. A charge from about 20%% to 80%% or more works best.</string>
     <string name="health_recording_needed">Detailed recording is off, so no new estimates are collected.</string>
     <string name="health_method">How it’s calculated</string>
     <string name="health_method_body">Charge that went into the battery (from the fuel-gauge counter or the integrated current) divided by the level gained. The median of recent sessions is used. Android has no universal API for real remaining capacity, so this is an estimate, not a measurement.</string>
@@ -437,7 +437,7 @@
     <string name="set_alert_100" formatted="false">Alert at 100%</string>
     <string name="set_alert_overheat">Overheat alert</string>
     <string name="set_overheat_threshold">Overheat threshold</string>
-    <string name="set_alert_complete">Charging session finished</string>
+    <string name="set_alert_complete">Charging complete</string>
     <string name="set_alerts_need_recording">Alerts work while detailed recording is on.</string>
     <string name="set_appearance">Appearance</string>
     <string name="set_theme">Theme</string>

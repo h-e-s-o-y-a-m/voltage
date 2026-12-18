@@ -22,7 +22,7 @@ live_not_charging_title	Not charging right now	Сейчас зарядки не�
 live_not_charging_body	The monitor still shows discharge. Connect a charger to watch the charging curve.	Монитор показывает разряд. Подключите зарядное, чтобы увидеть кривую зарядки.
 live_background_note	When you leave this screen, sampling stops unless detailed recording is on.	Когда вы уходите с экрана, замеры останавливаются, если не включена подробная запись.
 live_input_power	Charger input power	Мощность на входе зарядного
-live_input_unavailable	Android does not expose charger input power. A USB-C meter integration is planned; until then only battery-side power is shown.	Android не сообщает мощность на входе зарядного. Поддержка внешнего USB-C тестера запланирована; пока показывается только мощность на стороне батареи.
+live_input_unavailable	Android does not expose charger input power, so only battery-side power is shown. Charger input power needs a USB-C meter.	Android не сообщает мощность на входе зарядного, поэтому показывается мощность на стороне батареи. Для мощности на входе нужен USB-C тестер.
 # History
 history_title	History	История
 history_empty_title	No charging sessions yet	Сессий зарядки пока нет
@@ -45,8 +45,8 @@ history_compare_hint	Select two sessions to compare	Выберите две се
 history_compare_go	Compare selected	Сравнить выбранные
 history_session_line	%1$d%% → %2$d%% · %3$s	%1$d%% → %2$d%% · %3$s
 history_insights	Patterns	Закономерности
-history_analyzer	Power analyzer	Анализатор мощности
-history_chargers	Chargers	Зарядные устройства
+history_analyzer	Power analyzer	Анализатор
+history_chargers	Chargers	Зарядки
 # Session detail
 session_title	Session	Сессия
 session_delete_title	Delete this session?	Удалить эту сессию?
@@ -74,7 +74,7 @@ session_charger_none	Not set	Не указано
 session_charger_add	Add charger…	Добавить зарядное…
 session_charger_name	Charger name, e.g. “65 W GaN + 1 m cable”	Название, например «65 Вт GaN + кабель 1 м»
 session_capacity	Capacity estimate	Оценка ёмкости
-session_capacity_none	This session didn’t qualify for a capacity estimate (needs detailed recording, ≥ 20%% gained, no long gaps, 10–45 °C).	Сессия не подошла для оценки ёмкости (нужны подробная запись, прибавка от 20%%, без длинных пропусков, 10–45 °C).
+session_capacity_none	This session didn’t qualify for a capacity estimate (needs detailed recording, ≥ 20%% gained, no long gaps, average temperature 10–45 °C).	Сессия не подошла для оценки ёмкости (нужны подробная запись, прибавка от 20%%, без длинных пропусков, средняя температура 10–45 °C).
 session_note	Note	Заметка
 session_export_raw	Export raw samples (CSV)	Экспорт сырых замеров (CSV)
 session_not_found	Session not found. It may have been deleted.	Сессия не найдена. Возможно, её удалили.

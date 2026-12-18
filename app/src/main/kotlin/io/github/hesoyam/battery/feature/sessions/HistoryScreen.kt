@@ -73,9 +73,9 @@ fun HistoryScreen(
             return@ScreenList
         }
         item(key = "tools") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onOpenAnalyzer) { Icon(Icons.Rounded.BarChart, null, Modifier.padding(end = 6.dp)); Text(stringResource(R.string.history_analyzer)) }
-                FilledTonalButton(onClick = onOpenChargers) { Icon(Icons.Rounded.ElectricalServices, null, Modifier.padding(end = 6.dp)); Text(stringResource(R.string.history_chargers)) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = onOpenAnalyzer, modifier = Modifier.weight(1f)) { Icon(Icons.Rounded.BarChart, null, Modifier.padding(end = 6.dp)); Text(stringResource(R.string.history_analyzer), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                FilledTonalButton(onClick = onOpenChargers, modifier = Modifier.weight(1f)) { Icon(Icons.Rounded.ElectricalServices, null, Modifier.padding(end = 6.dp)); Text(stringResource(R.string.history_chargers), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         }
         state.summary?.let { s ->

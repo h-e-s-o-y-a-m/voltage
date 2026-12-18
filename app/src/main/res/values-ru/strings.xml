@@ -188,7 +188,7 @@
     <string name="live_not_charging_body">Монитор показывает разряд. Подключите зарядное, чтобы увидеть кривую зарядки.</string>
     <string name="live_background_note">Когда вы уходите с экрана, замеры останавливаются, если не включена подробная запись.</string>
     <string name="live_input_power">Мощность на входе зарядного</string>
-    <string name="live_input_unavailable">Android не сообщает мощность на входе зарядного. Поддержка внешнего USB-C тестера запланирована; пока показывается только мощность на стороне батареи.</string>
+    <string name="live_input_unavailable">Android не сообщает мощность на входе зарядного, поэтому показывается мощность на стороне батареи. Для мощности на входе нужен USB-C тестер.</string>
     <string name="history_title">История</string>
     <string name="history_empty_title">Сессий зарядки пока нет</string>
     <string name="history_empty_body">Подключите зарядное. Каждое подключение сохраняется как сессия — с подробностями, если включена подробная запись.</string>
@@ -210,8 +210,8 @@
     <string name="history_compare_go">Сравнить выбранные</string>
     <string name="history_session_line">%1$d%% → %2$d%% · %3$s</string>
     <string name="history_insights">Закономерности</string>
-    <string name="history_analyzer">Анализатор мощности</string>
-    <string name="history_chargers">Зарядные устройства</string>
+    <string name="history_analyzer">Анализатор</string>
+    <string name="history_chargers">Зарядки</string>
     <string name="session_title">Сессия</string>
     <string name="session_delete_title">Удалить эту сессию?</string>
     <string name="session_delete_body">Её замеры и оценка ёмкости будут удалены. Это нельзя отменить.</string>
@@ -238,7 +238,7 @@
     <string name="session_charger_add">Добавить зарядное…</string>
     <string name="session_charger_name">Название, например «65 Вт GaN + кабель 1 м»</string>
     <string name="session_capacity">Оценка ёмкости</string>
-    <string name="session_capacity_none" formatted="false">Сессия не подошла для оценки ёмкости (нужны подробная запись, прибавка от 20%, без длинных пропусков, 10–45 °C).</string>
+    <string name="session_capacity_none" formatted="false">Сессия не подошла для оценки ёмкости (нужны подробная запись, прибавка от 20%, без длинных пропусков, средняя температура 10–45 °C).</string>
     <string name="session_note">Заметка</string>
     <string name="session_export_raw">Экспорт сырых замеров (CSV)</string>
     <string name="session_not_found">Сессия не найдена. Возможно, её удалили.</string>
@@ -260,7 +260,7 @@
     <string name="rel_high">Высокая</string>
     <string name="health_estimates_count">По %1$d подходящим сессиям, разброс ±%2$s%%</string>
     <string name="health_collecting_title">Оценка ёмкости ещё набирается</string>
-    <string name="health_collecting_body">Подходящих сессий: %1$d из %2$d. Сессия подходит, если записана подробно, прибавила не меньше 20%%, без длинных пропусков и при 10–45 °C. Лучше всего — зарядка примерно с 20%% до 80%% и выше.</string>
+    <string name="health_collecting_body">Подходящих сессий: %1$d из %2$d. Сессия подходит, если записана подробно, прибавила не меньше 20%%, без длинных пропусков и со средней температурой 10–45 °C. Лучше всего — зарядка примерно с 20%% до 80%% и выше.</string>
     <string name="health_recording_needed">Подробная запись выключена, поэтому новые оценки не собираются.</string>
     <string name="health_method">Как считается</string>
     <string name="health_method_body">Заряд, ушедший в батарею (по счётчику контроллера или по интегралу тока), делится на прибавку уровня. Берётся медиана последних сессий. В Android нет универсального API для реальной остаточной ёмкости, поэтому это оценка, а не измерение.</string>

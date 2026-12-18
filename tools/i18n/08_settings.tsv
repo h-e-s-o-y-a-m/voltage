@@ -17,7 +17,7 @@ set_alert_90	Alert at 90%%	Сигнал на 90%%
 set_alert_100	Alert at 100%%	Сигнал на 100%%
 set_alert_overheat	Overheat alert	Сигнал о перегреве
 set_overheat_threshold	Overheat threshold	Порог перегрева
-set_alert_complete	Charging session finished	Зарядка завершена
+set_alert_complete	Charging complete	Зарядка завершена
 set_alerts_need_recording	Alerts work while detailed recording is on.	Сигналы работают при включённой подробной записи.
 set_appearance	Appearance	Оформление
 set_theme	Theme	Тема
