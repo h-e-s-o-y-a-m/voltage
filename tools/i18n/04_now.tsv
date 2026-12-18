@@ -1,0 +1,41 @@
+# Now
+now_into_battery	into the battery	в батарею
+now_from_battery	from the battery	из батареи
+now_battery_power	Battery power	Мощность батареи
+now_power_unavailable_title	Power can’t be calculated on this phone	На этом телефоне мощность не рассчитать
+now_power_unavailable_body	The phone does not report battery current, so watts are not shown instead of being guessed. Level, voltage and temperature still work.	Телефон не сообщает ток батареи, поэтому ватты не показываются, а не угадываются. Уровень, напряжение и температура работают.
+now_voltage	Battery voltage	Напряжение батареи
+now_current	Battery current	Ток батареи
+now_temperature	Temperature	Температура
+now_rate	Charge rate	Скорость заряда
+now_full_in	Full in %1$s	До полной %1$s
+now_empty_in	About %1$s left	Осталось около %1$s
+now_eta_system	Android estimate	Оценка Android
+now_eta_curve	Based on your history	По вашей истории
+now_eta_current	From current and capacity	По току и ёмкости
+now_eta_trend	From level trend	По динамике уровня
+now_eta_unknown_charging	Time to full appears after a few minutes of charging.	Время до полной появится через несколько минут зарядки.
+now_eta_unknown_discharging	Time left appears after the level drops a little.	Оставшееся время появится, когда уровень немного снизится.
+now_live_chart	Last 5 minutes	Последние 5 минут
+now_open_live	Live monitor	Монитор
+now_why_slow	Why is it slow?	Почему медленно?
+now_plug_in_title	Connect a charger to see charging power	Подключите зарядное, чтобы увидеть мощность
+now_plug_in_body	The phone is running on battery. Discharge rate and time left are shown above.	Телефон работает от батареи. Скорость разряда и оставшееся время — выше.
+now_recording_off_title	Detailed history is off	Подробная история выключена
+now_recording_off_body	Sessions are saved with start and end only. Turn on detailed recording for charts, power curves and capacity estimates. While charging it shows a quiet notification.	Сессии сохраняются только с началом и концом. Включите подробную запись для графиков, кривых мощности и оценки ёмкости. Во время зарядки она показывает тихое уведомление.
+now_recording_turn_on	Turn on	Включить
+now_recording_blocked_title	Recording couldn’t start in the background	Запись не запустилась в фоне
+now_recording_blocked_body	Android didn’t allow the recorder to start when the charger was connected. Allow the app to run in the background, or open the app after plugging in.	Android не разрешил запустить запись при подключении зарядного. Разрешите приложению работать в фоне или откройте его после подключения.
+now_allow_background	Allow background work	Разрешить работу в фоне
+now_last_session	Last charge	Последняя зарядка
+now_last_session_line	%1$d%% → %2$d%% in %3$s	%1$d%% → %2$d%% за %3$s
+now_insights	What’s happening	Что происходит
+now_session_peak	Peak	Пик
+now_session_duration	Duration	Длительность
+now_session_gained	Gained	Прибавилось
+now_unit_note	Watts are battery-side: power actually going into the battery (voltage × current). The charger delivers more; the difference is lost as heat.	Ватты — на стороне батареи: мощность, которая реально идёт в батарею (напряжение × ток). Зарядное отдаёт больше, разница уходит в тепло.
+now_error_title	Battery data unavailable	Данные батареи недоступны
+now_error_body	Android didn’t return battery information. This is rare; try reopening the app.	Android не вернул данные о батарее. Это редкость — попробуйте открыть приложение заново.
+now_learning_sign	Checking how this phone reports current…	Проверяем, как телефон сообщает ток…
+now_learning_sign_body	Direction of current is confirmed after a few minutes on battery. Until then values are marked as estimates.	Направление тока подтверждается после нескольких минут работы от батареи. До этого значения помечены как оценка.
+now_eta_full	Battery is full.	Батарея заряжена.

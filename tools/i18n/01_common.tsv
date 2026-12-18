@@ -1,0 +1,77 @@
+# Common
+nav_now	Now	Сейчас
+nav_history	History	История
+nav_health	Health	Здоровье
+nav_lab	Lab	Лаборатория
+settings	Settings	Настройки
+back	Back	Назад
+not_available	Not available	Недоступно
+collecting	Collecting data…	Собираем данные…
+requires_privilege	Needs Shizuku	Нужен Shizuku
+requires_meter	Needs a USB-C meter	Нужен USB-C тестер
+not_applicable	—	—
+read_error	Reading failed	Ошибка чтения
+cancel	Cancel	Отмена
+delete	Delete	Удалить
+save	Save	Сохранить
+unit_w	W	Вт
+unit_v	V	В
+unit_ma	mA	мА
+unit_mah	mAh	мА·ч
+unit_wh	Wh	Вт·ч
+unit_c	°C	°C
+unit_pct_h	%/h	%/ч
+duration_hm	%1$d h %2$d min	%1$d ч %2$d мин
+duration_m	%1$d min	%1$d мин
+duration_less_minute	< 1 min	< 1 мин
+# Confidence
+conf_confirmed	Confirmed	Подтверждено
+conf_estimated	Estimated	Оценка
+conf_possible	Possible	Вероятно
+conf_unknown	Unknown	Неизвестно
+conf_confirmed_desc	Reported directly by the system.	Значение напрямую от системы.
+conf_estimated_desc	Calculated by the app from system data.	Рассчитано приложением по системным данным.
+conf_possible_desc	A likely explanation, not proven.	Вероятное объяснение, не доказано.
+conf_unknown_desc	Not enough data yet.	Пока недостаточно данных.
+# Sources
+src_battery_manager	BatteryManager	BatteryManager
+src_battery_broadcast	System battery broadcast	Системная рассылка о батарее
+src_oem	Manufacturer interface	Интерфейс производителя
+src_system_resources	System power profile	Профиль питания системы
+src_privileged	Shizuku shell	Оболочка Shizuku
+src_external	External USB-C meter	Внешний USB-C тестер
+src_user	Entered by you	Введено вами
+src_calculated	Calculated	Расчёт
+src_history	Your charging history	Ваша история зарядок
+src_prediction	Forecast	Прогноз
+src_build	Build info	Данные сборки
+# States
+state_charging	Charging	Заряжается
+state_fast	Fast charging	Быстрая зарядка
+state_slow	Slow charging	Медленная зарядка
+state_wireless	Wireless charging	Беспроводная зарядка
+state_discharging	On battery	От батареи
+state_full	Full	Заряжено
+state_not_charging	Plugged in, not charging	Подключено, не заряжается
+state_unknown	Status unknown	Статус неизвестен
+reason_system	Reported by Android	Сообщает Android
+reason_oem_flag	Manufacturer reports fast charging	Производитель сообщает о быстрой зарядке
+reason_negotiated	Charger negotiated more than 5 V	Зарядное согласовало напряжение выше 5 В
+reason_above_usbc	Battery receives over 15 W, more than plain USB‑C can deliver	Батарея получает больше 15 Вт — больше, чем даёт обычный USB‑C
+reason_below_usb	About USB‑port power (≤ 2.5 W)	Мощность на уровне USB‑порта (≤ 2,5 Вт)
+reason_below_typical	Much lower than usual for this phone at this level	Намного ниже обычного для этого телефона на этом уровне
+reason_wireless	Wireless source	Беспроводной источник
+reason_insufficient	Not enough data	Недостаточно данных
+source_ac	Wall charger	Сетевое зарядное
+source_usb	USB port	USB-порт
+source_wireless	Wireless	Беспроводная
+source_dock	Dock	Док-станция
+source_none	Not connected	Не подключено
+source_unknown	Unknown source	Неизвестный источник
+health_good	Good	Хорошее
+health_overheat	Overheat	Перегрев
+health_dead	Dead	Неисправна
+health_over_voltage	Over voltage	Перенапряжение
+health_failure	Failure	Сбой
+health_cold	Cold	Переохлаждение
+health_unknown	Unknown	Неизвестно

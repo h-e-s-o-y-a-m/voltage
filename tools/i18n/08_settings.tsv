@@ -1,0 +1,80 @@
+# Settings
+set_title	Settings	Настройки
+set_recording	Recording	Запись
+set_detailed	Detailed charging sessions	Подробная запись зарядок
+set_detailed_body	While charging, a notification stays visible and samples are taken every 5 seconds. Needed for curves, capacity estimates and charger comparison.	Во время зарядки висит уведомление, замеры каждые 5 секунд. Нужно для графиков, оценки ёмкости и сравнения зарядок.
+set_snapshots	Background snapshots	Фоновые замеры
+set_snapshots_body	A short reading every 30 minutes for discharge history and widgets.	Короткий замер раз в 30 минут — для истории разряда и виджетов.
+set_background_help	Keep recording reliable	Чтобы запись не прерывалась
+set_background_help_body	Battery optimisation and vendor restrictions	Оптимизация батареи и ограничения производителя
+set_notifications	Notifications	Уведомления
+set_notif_permission	Notifications are turned off for this app	Уведомления для приложения выключены
+set_notif_allow	Allow notifications	Разрешить уведомления
+set_live_notif	Live charging notification	Уведомление о зарядке
+set_live_notif_body	Power, current and temperature in the recording notification.	Мощность, ток и температура в уведомлении записи.
+set_alert_80	Alert at 80%%	Сигнал на 80%%
+set_alert_90	Alert at 90%%	Сигнал на 90%%
+set_alert_100	Alert at 100%%	Сигнал на 100%%
+set_alert_overheat	Overheat alert	Сигнал о перегреве
+set_overheat_threshold	Overheat threshold	Порог перегрева
+set_alert_complete	Charging session finished	Зарядка завершена
+set_alerts_need_recording	Alerts work while detailed recording is on.	Сигналы работают при включённой подробной записи.
+set_appearance	Appearance	Оформление
+set_theme	Theme	Тема
+theme_system	System	Как в системе
+theme_dark	Dark	Тёмная
+theme_light	Light	Светлая
+set_keep_screen	Keep screen on in live monitor	Не гасить экран в мониторе
+set_calibration	Measurement calibration	Калибровка измерений
+set_design_capacity	Design capacity	Паспортная ёмкость
+set_design_capacity_body	Used for health. Leave empty to use the value reported by the system.	Нужна для расчёта здоровья. Оставьте пустым, чтобы брать значение из системы.
+set_design_capacity_hint	mAh	мА·ч
+set_design_capacity_invalid	Enter a value between 1000 and 20000	Введите число от 1000 до 20000
+set_dual_cell	Battery has two cells (×2 current)	Батарея из двух ячеек (ток ×2)
+set_dual_cell_body	Some OnePlus, OPPO and realme phones report the current of one cell. Turn on only if charging power looks half of the charger rating.	Некоторые OnePlus, OPPO и realme отдают ток одной ячейки. Включайте, только если мощность выглядит вдвое ниже номинала зарядки.
+set_sign	Current direction	Направление тока
+sign_auto	Automatic	Автоматически
+sign_standard	Positive = charging	Плюс = зарядка
+sign_inverted	Negative = charging	Минус = зарядка
+set_data	Data	Данные
+set_export_sessions	Export sessions (CSV)	Экспорт сессий (CSV)
+set_export_samples	Export all samples (CSV)	Экспорт всех замеров (CSV)
+set_backup	Back up history (JSON)	Резервная копия (JSON)
+set_restore	Restore from backup	Восстановить из копии
+set_restore_title	Replace current history?	Заменить текущую историю?
+set_restore_body	All sessions on this phone will be replaced by the backup.	Все сессии на телефоне будут заменены данными из копии.
+set_restore_done	Restored %1$d sessions	Восстановлено сессий: %1$d
+set_restore_failed	This file is not a valid backup	Файл не похож на резервную копию
+set_export_done	Saved	Сохранено
+set_export_failed	Could not save the file	Не удалось сохранить файл
+set_delete_all	Delete all history	Удалить всю историю
+set_delete_all_title	Delete all history?	Удалить всю историю?
+set_delete_all_body	Sessions, samples, capacity estimates and chargers will be deleted. This cannot be undone.	Будут удалены сессии, замеры, оценки ёмкости и зарядки. Отменить нельзя.
+set_deleted	History deleted	История удалена
+set_privacy	Privacy	Конфиденциальность
+set_privacy_body	The app has no internet permission. History stays on this phone and is excluded from cloud backup; only the export files you create leave the app.	У приложения нет доступа в интернет. История хранится только на телефоне и не попадает в облачную копию; наружу уходят только файлы, которые вы экспортируете сами.
+set_version	Version	Версия
+# Background
+bg_title	Background work	Работа в фоне
+bg_intro	Android and vendor skins may stop the recorder to save battery. These settings keep sessions complete.	Android и оболочки производителей могут останавливать запись ради экономии. Эти настройки помогают не терять сессии.
+bg_optimization	Battery optimisation	Оптимизация батареи
+bg_optimization_on	Optimised: Android may delay background work	Включена: Android может откладывать фоновую работу
+bg_optimization_off	Not optimised: background work runs on time	Выключена: фоновая работа идёт вовремя
+bg_optimization_request	Turn off for this app	Отключить для приложения
+bg_vendor	Vendor settings	Настройки производителя
+bg_vendor_body	%1$s adds its own limits. Allow auto-launch and background activity for this app.	У %1$s свои ограничения. Разрешите приложению автозапуск и работу в фоне.
+bg_vendor_open	Open vendor settings	Открыть настройки производителя
+bg_app_details	Open app info	Открыть сведения о приложении
+bg_vendor_none	No extra vendor limits are known for this device.	Для этого устройства дополнительные ограничения не известны.
+bg_blocked	The last time the charger was connected, Android did not let the recorder start in the background. Open the app while charging, or turn off battery optimisation.	При последнем подключении зарядки Android не дал запустить запись в фоне. Откройте приложение во время зарядки или отключите оптимизацию батареи.
+# Onboarding
+onb_title	Real charging data, honestly labelled	Реальные данные о зарядке — с честными пометками
+onb_body	Every number shows where it came from and how sure we are. If the phone does not report something, you will see “Not available” instead of a made-up value.	У каждого числа видно, откуда оно и насколько ему можно доверять. Если телефон чего-то не сообщает, вы увидите «Нет данных», а не выдуманное значение.
+onb_battery_side	Power is measured on the battery side	Мощность меряется на стороне батареи
+onb_battery_side_body	Android reports current into the battery, not charger output. Charger input power needs a USB-C meter or root-level access.	Android сообщает ток в батарею, а не выход зарядного. Входная мощность зарядки доступна только с USB-C тестером или привилегированным доступом.
+onb_probe	Checking what this phone reports…	Проверяем, что сообщает телефон…
+onb_probe_done	Current: %1$s · Direction: %2$s	Ток: %1$s · Направление: %2$s
+onb_recording	Record charging sessions in detail?	Подробно записывать зарядки?
+onb_recording_body	A notification is visible while charging; nothing runs when unplugged except a short reading every 30 minutes. You can change this in Settings.	Во время зарядки видно уведомление; без зарядки работает только короткий замер раз в 30 минут. Это можно поменять в настройках.
+onb_enable	Turn on detailed recording	Включить подробную запись
+onb_skip	Not now	Не сейчас

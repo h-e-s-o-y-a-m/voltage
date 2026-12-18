@@ -1,0 +1,41 @@
+# Notifications
+channel_live	Live charging	Зарядка в реальном времени
+channel_live_desc	Shown while a charging session is being recorded in detail.	Показывается, пока идёт подробная запись сессии зарядки.
+channel_alerts	Charging alerts	Оповещения о зарядке
+channel_alerts_desc	Charge level, temperature and completion alerts you enabled.	Включённые вами оповещения об уровне заряда, температуре и завершении.
+notif_recording_title	Recording charging session	Запись сессии зарядки
+notif_live_title	%1$s · %2$s%%	%1$s · %2$s%%
+notif_live_power	%1$s W into battery	%1$s Вт в батарею
+notif_live_temp	%1$s °C	%1$s °C
+notif_live_eta	full in %1$s	до полной %1$s
+notif_live_minimal	Recording. Live values are hidden in settings.	Идёт запись. Значения скрыты в настройках.
+notif_level_title	Battery at %1$d%%	Заряд %1$d%%
+notif_level_body	Charging from %1$d%% took %2$s.	Зарядка с %1$d%% заняла %2$s.
+notif_overheat_title	Battery is hot: %1$s °C	Батарея горячая: %1$s °C
+notif_overheat_body	Charging slows down when the battery is hot. Remove the case and close heavy apps.	При нагреве зарядка замедляется. Снимите чехол и закройте тяжёлые приложения.
+notif_complete_title	Charging complete	Зарядка завершена
+notif_complete_body	Android reports the battery as full.	Android сообщает, что батарея заряжена.
+notif_action_stop	Stop recording	Остановить запись
+# Insights
+ins_thermal_title	Charging slowed down as the battery heated up	Зарядка замедлилась из-за нагрева батареи
+ins_thermal_body	Power dropped by %1$s%% while temperature rose by %2$s °C to %3$s °C. Phones reduce charging power to protect a hot battery.	Мощность упала на %1$s%%, а температура выросла на %2$s °C до %3$s °C. Телефоны снижают мощность, чтобы защитить горячую батарею.
+ins_taper_title	Less power at this charge level	На этом уровне заряда мощность ниже
+ins_taper_body	Above 80%% phones switch to gentler charging to protect the battery. At %1$s%% this is expected.	Выше 80%% телефоны переходят на щадящий режим, чтобы беречь батарею. На %1$s%% это нормально.
+ins_slower_title	Charging %1$s%% slower than usual	Зарядка на %1$s%% медленнее обычного
+ins_slower_body	Compared with your previous sessions at the same charge level.	По сравнению с прошлыми сессиями на том же уровне заряда.
+ins_faster_title	Charging %1$s%% faster than usual	Зарядка на %1$s%% быстрее обычного
+ins_faster_body	Compared with your previous sessions at the same charge level.	По сравнению с прошлыми сессиями на том же уровне заряда.
+ins_peak_title	Peak with this charger: %1$s W	Пик с этим зарядным: %1$s Вт
+ins_peak_body	Highest battery-side power in this session. Input power at the charger is higher.	Наибольшая мощность на стороне батареи в этой сессии. На входе зарядного она выше.
+ins_temp_rise_title	Temperature up %1$s °C in %2$s min	Температура выросла на %1$s °C за %2$s мин
+ins_temp_rise_body	Measured by the battery sensor.	По датчику батареи.
+ins_discharge_plugged_title	Battery drains although plugged in	Батарея разряжается, хотя зарядка подключена
+ins_discharge_plugged_body	The phone uses %1$s mA more than the charger supplies. Use a stronger charger or close heavy apps.	Телефон тратит на %1$s мА больше, чем даёт зарядное. Возьмите более мощное зарядное или закройте тяжёлые приложения.
+ins_slow_top_title	80→100% takes a big share of charging time	Заряд 80→100% занимает большую часть времени
+ins_slow_top_body	About %1$s%% of charging time is spent above 80%%. This is how lithium batteries charge; stopping at 80–90%% saves time and wear.	Около %1$s%% времени зарядки приходится на диапазон выше 80%%. Так заряжаются литиевые батареи; остановка на 80–90%% экономит время и ресурс.
+ins_full_hold_title	Long time at 100%	Долго на 100%
+ins_full_hold_body	On average the phone stays plugged in at 100%% for %1$s h per session, typically overnight. If your phone has adaptive or limited charging, turning it on reduces wear.	В среднем телефон остаётся на зарядке при 100%% по %1$s ч за сессию — обычно ночью. Если в телефоне есть адаптивная или ограниченная зарядка, включите её — это снизит износ.
+ins_hot_title	%1$s h of charging above %2$s °C	%1$s ч зарядки выше %2$s °C
+ins_hot_body	Across your recorded sessions. Heat is the main factor in battery wear.	По всем записанным сессиям. Нагрев — главный фактор износа батареи.
+ins_need_history_title	Insights need more history	Для выводов нужно больше истории
+ins_need_history_body	%1$s of %2$s detailed sessions recorded. Comparisons appear after that.	Записано %1$s из %2$s подробных сессий. После этого появятся сравнения.

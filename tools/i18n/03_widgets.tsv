@@ -1,0 +1,13 @@
+# Widgets
+widget_updated	Updated %1$s	Обновлено в %1$s
+widget_power	Battery power	Мощность батареи
+widget_current	Current	Ток
+widget_temp	Temperature	Температура
+widget_chart_desc	Charge level over the last 3 hours	Уровень заряда за последние 3 часа
+widget_no_history	History appears after the first background snapshots.	История появится после первых фоновых замеров.
+widget_compact_label	Battery · compact	Батарея · компактный
+widget_medium_label	Battery · power and temperature	Батарея · мощность и температура
+widget_large_label	Battery · details and chart	Батарея · подробно с графиком
+widget_compact_desc	Charge level and status	Уровень заряда и статус
+widget_medium_desc	Level, battery power, temperature	Уровень, мощность батареи, температура
+widget_large_desc	Key metrics and a 3-hour level chart	Основные показатели и график уровня за 3 часа

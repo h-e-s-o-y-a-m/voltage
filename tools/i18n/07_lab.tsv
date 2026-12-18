@@ -1,0 +1,92 @@
+# Lab
+lab_title	Charging Lab	Лаборатория зарядки
+lab_intro	Raw values, device capabilities and tools for enthusiasts.	Сырые значения, возможности устройства и инструменты для энтузиастов.
+lab_raw	Raw system values	Сырые системные значения
+lab_raw_hint	Exactly what Android returned, before unit and sign normalization.	Ровно то, что вернул Android, до нормализации единиц и знака.
+lab_normalized	Normalized	После нормализации
+lab_capabilities	Device capabilities	Возможности устройства
+lab_cap_supported	Supported	Поддерживается
+lab_cap_unsupported	Not supported	Не поддерживается
+lab_cap_static	Constant value (unusable)	Постоянное значение (непригодно)
+lab_cap_untested	Not tested	Не проверено
+lab_cap_unit	Current unit	Единица тока
+lab_cap_sign	Current direction	Направление тока
+lab_sign_standard	Standard (+ = charging)	Стандартное (+ = заряд)
+lab_sign_inverted	Inverted by this phone (corrected)	Инвертировано телефоном (исправляется)
+lab_sign_unknown	Not verified yet	Ещё не проверено
+lab_unit_ua	Microamperes (documented)	Микроамперы (по документации)
+lab_unit_ma	Milliamperes (corrected)	Миллиамперы (исправляется)
+lab_unit_unknown	Not determined	Не определено
+lab_reprobe	Re-run device check	Перепроверить устройство
+lab_oem	Manufacturer profile	Профиль производителя
+lab_dual_cell_hint	Phones of this brand can have two-cell batteries, where voltage × current shows about half the real power. If peak power looks half of what your charger should give, set the multiplier in Settings.	У телефонов этого бренда бывают двухъячеечные батареи, где напряжение × ток показывает примерно половину реальной мощности. Если пиковая мощность выглядит вдвое меньше ожидаемой, задайте множитель в настройках.
+lab_device	Device information	Информация об устройстве
+lab_analyzer	Charging power analyzer	Анализатор мощности зарядки
+lab_chargers	Charger comparison	Сравнение зарядных устройств
+lab_diagnostics	Charging diagnostics	Диагностика зарядки
+lab_live	Live monitor	Монитор зарядки
+lab_export	Export raw data	Экспорт сырых данных
+lab_extras	All battery broadcast extras	Все поля системной рассылки о батарее
+lab_privileged	Privileged access (Shizuku)	Привилегированный доступ (Shizuku)
+lab_shizuku_intro	Optional. With Shizuku running, the app can read kernel power-supply files that normal apps can’t, including charger input voltage and current on many phones. Read-only: the app never changes system settings.	Необязательно. При запущенном Shizuku приложение может читать файлы ядра о питании, недоступные обычным приложениям, — на многих телефонах это напряжение и ток на входе зарядного. Только чтение: приложение не меняет системные настройки.
+lab_shizuku_not_installed	Shizuku is not installed or not running.	Shizuku не установлен или не запущен.
+lab_shizuku_no_permission	Shizuku is running; permission is needed.	Shizuku запущен, нужно разрешение.
+lab_shizuku_grant	Grant access	Разрешить доступ
+lab_shizuku_ready	Connected	Подключено
+lab_shizuku_connecting	Connecting…	Подключение…
+lab_shizuku_read	Read power-supply files	Прочитать файлы питания
+lab_shizuku_empty	No readable power-supply files were found.	Читаемых файлов питания не найдено.
+lab_shizuku_note	Names and meaning of these files differ between manufacturers; they are shown as is.	Названия и смысл этих файлов отличаются у разных производителей; они показаны как есть.
+lab_high_res	Record at 1 s instead of 5 s	Записывать раз в 1 с вместо 5 с
+lab_high_res_body	More detail in charts and exports, a few times more data.	Больше деталей в графиках и экспорте, данных в несколько раз больше.
+lab_wakelock	Keep sampling with the screen off	Замерять при выключенном экране
+lab_wakelock_body	Holds a partial wake lock while recording on charger power, for regular samples overnight. Off by default.	Держит частичную блокировку сна во время записи на зарядке, чтобы замеры ночью были регулярными. По умолчанию выключено.
+# Device info
+dev_title	Device information	Информация об устройстве
+dev_device	Device	Устройство
+dev_manufacturer	Manufacturer	Производитель
+dev_model	Model	Модель
+dev_android	Android version	Версия Android
+dev_api	API level	Уровень API
+dev_battery	Battery	Батарея
+dev_technology	Technology	Технология
+dev_health	Health	Состояние
+dev_capacity	Design capacity	Заводская ёмкость
+dev_voltage	Voltage	Напряжение
+dev_temperature	Temperature	Температура
+dev_charge_counter	Charge counter	Счётчик заряда
+dev_current_now	Current now	Текущий ток
+dev_current_avg	Current average	Средний ток
+dev_energy	Energy counter	Счётчик энергии
+dev_cycles	Cycle count	Число циклов
+dev_source	Charging source	Источник зарядки
+dev_level	Level	Уровень
+dev_status	Status	Статус
+dev_max_charger_current	Charger max current (advertised)	Макс. ток зарядного (заявленный)
+dev_max_charger_voltage	Charger max voltage (advertised)	Макс. напряжение зарядного (заявленное)
+dev_charge_time	Android time-to-full	Время до полной (Android)
+# Analyzer
+an_title	Power analyzer	Анализатор мощности
+an_intro	How battery-side power depends on charge level and temperature across your recorded sessions. Bars are medians, the faint cap is the 90th percentile.	Как мощность на стороне батареи зависит от уровня заряда и температуры по всем записанным сессиям. Столбцы — медиана, бледная часть — 90-й процентиль.
+an_by_level	Power by charge level	Мощность по уровню заряда
+an_by_temp	Power by battery temperature	Мощность по температуре батареи
+an_samples	Based on %1$s samples	По %1$s замерам
+an_empty_title	Not enough detailed data yet	Пока мало подробных данных
+an_empty_body	Record a few charging sessions in detail. The analyzer needs at least 3 samples per range.	Запишите несколько сессий зарядки подробно. Анализатору нужно минимум 3 замера на диапазон.
+an_reading	How to read it	Как читать
+an_reading_body	A drop above ~80%% is normal (constant-voltage phase). A drop at higher temperatures shows thermal limiting on this phone.	Спад выше ~80%% — нормален (фаза постоянного напряжения). Спад при высокой температуре показывает тепловое ограничение на этом телефоне.
+# Chargers
+ch_title	Charger comparison	Сравнение зарядных
+ch_intro	Name the charger and cable on a session’s page; sessions with the same name are compared here.	Укажите зарядное и кабель на странице сессии — сессии с одинаковым названием сравниваются здесь.
+ch_empty_title	No chargers yet	Зарядных пока нет
+ch_empty_body	Open a detailed session in History and choose “Charger → Add charger…”.	Откройте подробную сессию в «Истории» и выберите «Зарядное устройство → Добавить зарядное…».
+ch_sessions	%1$d sessions	Сессий: %1$d
+ch_peak	Peak (median)	Пик (медиана)
+ch_avg	Average (median)	Среднее (медиана)
+ch_rate	20→80%% speed	Скорость 20→80%%
+ch_temp	Max temperature	Макс. температура
+ch_add	Add charger	Добавить зарядное
+ch_rename	Rename	Переименовать
+ch_delete_title	Delete “%1$s”?	Удалить «%1$s»?
+ch_delete_body	Sessions stay; they just lose this label.	Сессии останутся, у них просто пропадёт эта метка.
+ch_battery_side_note	Compared by battery-side power. Two chargers that give the same battery power can differ in input power and heat.	Сравнение по мощности на стороне батареи. Два зарядных с одинаковой мощностью в батарею могут отличаться входной мощностью и нагревом.

@@ -1,0 +1,86 @@
+# Health
+health_title	Battery health	Здоровье батареи
+health_estimated_capacity	Estimated capacity	Расчётная ёмкость
+health_design_capacity	Design capacity	Заводская ёмкость
+health_of_design	of design capacity	от заводской ёмкости
+health_cycles	Charge cycles	Циклы заряда
+health_system_health	Android health status	Статус Android
+health_reliability	Reliability	Надёжность
+rel_insufficient	Not enough data	Недостаточно данных
+rel_low	Low — indicative only	Низкая — ориентировочно
+rel_medium	Medium	Средняя
+rel_high	High	Высокая
+health_estimates_count	Based on %1$d qualifying sessions, spread ±%2$s%%	По %1$d подходящим сессиям, разброс ±%2$s%%
+health_collecting_title	Capacity estimate is being learned	Оценка ёмкости ещё набирается
+health_collecting_body	%1$d of %2$d qualifying sessions so far. A session qualifies when it is recorded in detail, gains at least 20%%, has no long gaps and stays between 10 and 45 °C. A charge from about 20%% to 80%% or more works best.	Подходящих сессий: %1$d из %2$d. Сессия подходит, если записана подробно, прибавила не меньше 20%%, без длинных пропусков и при 10–45 °C. Лучше всего — зарядка примерно с 20%% до 80%% и выше.
+health_recording_needed	Detailed recording is off, so no new estimates are collected.	Подробная запись выключена, поэтому новые оценки не собираются.
+health_method	How it’s calculated	Как считается
+health_method_body	Charge that went into the battery (from the fuel-gauge counter or the integrated current) divided by the level gained. The median of recent sessions is used. Android has no universal API for real remaining capacity, so this is an estimate, not a measurement.	Заряд, ушедший в батарею (по счётчику контроллера или по интегралу тока), делится на прибавку уровня. Берётся медиана последних сессий. В Android нет универсального API для реальной остаточной ёмкости, поэтому это оценка, а не измерение.
+health_design_source	Source: %1$s	Источник: %1$s
+health_design_missing	The phone doesn’t declare its design capacity. Enter it in Settings to see health in percent.	Телефон не сообщает заводскую ёмкость. Укажите её в настройках, чтобы видеть состояние в процентах.
+health_design_set	Set design capacity	Указать заводскую ёмкость
+health_history	Capacity over time	Ёмкость во времени
+health_degradation	Change per year	Изменение за год
+health_degradation_none	Trend appears after 60 days and 6 estimates.	Тренд появится через 60 дней и 6 оценок.
+health_temperature	Temperature while charging	Температура при зарядке
+health_temp_avg	Average	Средняя
+health_temp_max	Highest	Максимальная
+health_temp_hot	Above %1$s °C	Выше %1$s °C
+health_cycles_unavailable	Android exposes cycle count from version 14 and only if the manufacturer reports it.	Android сообщает число циклов с версии 14 и только если это делает производитель.
+health_privileged	More data with Shizuku	Больше данных через Shizuku
+health_privileged_body	With Shizuku the app can read the fuel gauge’s own full-charge capacity on many phones. Optional; see Lab.	С Shizuku приложение на многих телефонах может прочитать ёмкость полного заряда из контроллера батареи. Это необязательно — см. «Лабораторию».
+# Diagnostics
+diag_title	Charging diagnostics	Диагностика зарядки
+diag_intro	Checks over the last minutes of charging. Nothing is claimed without evidence.	Проверки по последним минутам зарядки. Без оснований ничего не утверждается.
+diag_not_plugged_title	Connect a charger to run diagnostics	Подключите зарядное, чтобы провести диагностику
+diag_not_plugged_body	Diagnostics look at live charging data. Keep this screen open for a minute after connecting.	Диагностика смотрит на данные зарядки в реальном времени. Подержите этот экран открытым минуту после подключения.
+diag_collecting	Collecting data: %1$s of 1 min	Сбор данных: %1$s из 1 мин
+diag_overall_ok	No problems found	Проблем не найдено
+diag_overall_attention	Worth a look	Стоит обратить внимание
+diag_overall_problem	Something slows charging down	Что-то замедляет зарядку
+diag_overall_unknown	Not enough data yet	Пока недостаточно данных
+diag_recommendations	What you can do	Что можно сделать
+st_ok	OK	Норма
+st_attention	Attention	Внимание
+st_problem	Problem	Проблема
+st_info	Info	Инфо
+st_not_checked	Not checked	Не проверено
+chk_speed	Charging speed	Скорость зарядки
+chk_speed_ok	%1$s W, close to usual for this level (%2$s W).	%1$s Вт — близко к обычному для этого уровня (%2$s Вт).
+chk_speed_low	%1$s W, about %3$s%% below usual for this level (%2$s W).	%1$s Вт — примерно на %3$s%% ниже обычного для этого уровня (%2$s Вт).
+chk_speed_nohistory	%1$s W. Comparison with your usual speed needs a few recorded sessions.	%1$s Вт. Для сравнения с обычной скоростью нужно несколько записанных сессий.
+chk_temp	Battery temperature	Температура батареи
+chk_temp_ok	%1$s °C, normal.	%1$s °C — норма.
+chk_temp_warm	%1$s °C, warm. Phones reduce charging power when hot.	%1$s °C — тепло. При нагреве телефоны снижают мощность зарядки.
+chk_temp_hot	%1$s °C, hot. Charging is likely being limited.	%1$s °C — горячо. Скорее всего, зарядка ограничена.
+chk_voltage	Battery voltage stability	Стабильность напряжения батареи
+chk_voltage_ok	Steady.	Стабильно.
+chk_voltage_bad	%1$s sudden jumps. A loose connection can cause this.	Резких скачков: %1$s. Так бывает при плохом контакте.
+chk_power	Power stability	Стабильность мощности
+chk_power_ok	Variation %1$s%%, steady.	Колебания %1$s%% — стабильно.
+chk_power_bad	Variation %1$s%%. Heavy apps, thermal limits or a poor connection can cause this.	Колебания %1$s%%. Причиной могут быть тяжёлые приложения, тепловые ограничения или плохой контакт.
+chk_taper	Charge level	Уровень заряда
+chk_taper_info	At %1$s%% power drops by design to protect the battery.	На %1$s%% мощность снижается намеренно, чтобы беречь батарею.
+chk_taper_ok	Below 80%%, full speed is possible.	Ниже 80%% возможна полная скорость.
+chk_oem	Manufacturer limits	Ограничения производителя
+chk_oem_info	Plugged in but not charging at %1$s%%. A battery protection or charge-limit setting may be active.	Подключено, но не заряжается на %1$s%%. Возможно, включена защита батареи или ограничение заряда.
+chk_oem_ok	No sign of a charge limit.	Признаков ограничения заряда нет.
+chk_load	Device load	Нагрузка на телефон
+chk_load_problem	The battery is discharging at %1$s mA despite the charger.	Батарея разряжается на %1$s мА, несмотря на зарядное.
+chk_load_screen	Screen is on; apps share the charger’s power with the battery.	Экран включён: приложения делят мощность зарядного с батареей.
+chk_load_ok	No significant load detected.	Существенной нагрузки не обнаружено.
+chk_source	Power source	Источник питания
+chk_source_usb	Connected to a USB port, which usually gives less power than a wall charger.	Подключено к USB-порту — обычно он даёт меньше мощности, чем сетевое зарядное.
+chk_source_ok	Wall or wireless charger.	Сетевое или беспроводное зарядное.
+chk_data	Data quality	Качество данных
+chk_data_ok	Units and direction of current are confirmed for this phone.	Единицы и направление тока для этого телефона подтверждены.
+chk_data_info	Direction or units of current are still being verified; values are estimates.	Направление или единицы тока ещё проверяются; значения — оценка.
+rec_cool	Let the phone cool down: take it off the pillow or out of direct sun.	Дайте телефону остыть: уберите с подушки или с солнца.
+rec_close_apps	Close games, navigation or the camera while charging.	Закройте игры, навигацию или камеру на время зарядки.
+rec_wall	Use a wall charger instead of a computer port.	Используйте сетевое зарядное вместо порта компьютера.
+rec_seating	Check that the cable sits firmly in both ends.	Проверьте, что кабель плотно вставлен с обеих сторон.
+rec_other	If this repeats, try another charger or cable and compare sessions.	Если это повторяется, попробуйте другое зарядное или кабель и сравните сессии.
+rec_case	Remove a thick case while charging.	Снимите толстый чехол на время зарядки.
+rec_expected	This is normal charging behaviour.	Это нормальное поведение зарядки.
+rec_protection	Check battery protection / charge limit in the phone’s battery settings.	Проверьте защиту батареи или ограничение заряда в настройках батареи телефона.
+rec_monitor	Keep using the app; confirmation happens automatically.	Продолжайте пользоваться приложением — подтверждение произойдёт автоматически.

@@ -1,0 +1,86 @@
+# Live monitor
+live_title	Live monitor	Монитор зарядки
+live_range_1m	1 min	1 мин
+live_range_5m	5 min	5 мин
+live_range_15m	15 min	15 мин
+live_range_1h	1 hour	1 час
+live_range_session	Session	Сессия
+live_power	Battery power	Мощность батареи
+live_current	Battery current	Ток батареи
+live_voltage	Battery voltage	Напряжение батареи
+live_temperature	Temperature	Температура
+live_level	Charge level	Уровень заряда
+live_max	Max	Макс
+live_avg	Average	Среднее
+live_min	Min	Мин
+live_duration	Duration	Длительность
+live_eta	To 100%	До 100%
+live_keep_screen_on	Keep screen on	Не гасить экран
+live_waiting_title	Waiting for data	Ждём данные
+live_waiting_body	Charts fill in as readings arrive, about once a second.	Графики заполняются по мере поступления данных — примерно раз в секунду.
+live_not_charging_title	Not charging right now	Сейчас зарядки нет
+live_not_charging_body	The monitor still shows discharge. Connect a charger to watch the charging curve.	Монитор показывает разряд. Подключите зарядное, чтобы увидеть кривую зарядки.
+live_background_note	When you leave this screen, sampling stops unless detailed recording is on.	Когда вы уходите с экрана, замеры останавливаются, если не включена подробная запись.
+live_input_power	Charger input power	Мощность на входе зарядного
+live_input_unavailable	Android does not expose charger input power. A USB-C meter integration is planned; until then only battery-side power is shown.	Android не сообщает мощность на входе зарядного. Поддержка внешнего USB-C тестера запланирована; пока показывается только мощность на стороне батареи.
+# History
+history_title	History	История
+history_empty_title	No charging sessions yet	Сессий зарядки пока нет
+history_empty_body	Plug in a charger. Every connection is saved as a session, with details if detailed recording is on.	Подключите зарядное. Каждое подключение сохраняется как сессия — с подробностями, если включена подробная запись.
+history_summary	Summary	Итоги
+history_sessions_count	Sessions	Сессий
+history_fastest	Fastest	Самая быстрая
+history_slowest	Slowest	Самая медленная
+history_avg_time	Average duration	Средняя длительность
+history_avg_power	Average power	Средняя мощность
+history_max_power	Highest power	Максимальная мощность
+history_hot_time	Time above %1$s °C	Время выше %1$s °C
+history_avg_rate	Average speed	Средняя скорость
+history_need_more	Summary appears after sessions of at least 10%% and 10 minutes.	Итоги появятся после сессий длиннее 10 минут с прибавкой от 10%%.
+history_ongoing	Charging now	Заряжается
+history_basic	Basic	Базовая
+history_detailed	Detailed	Подробная
+history_compare	Compare	Сравнить
+history_compare_hint	Select two sessions to compare	Выберите две сессии для сравнения
+history_compare_go	Compare selected	Сравнить выбранные
+history_session_line	%1$d%% → %2$d%% · %3$s	%1$d%% → %2$d%% · %3$s
+history_insights	Patterns	Закономерности
+history_analyzer	Power analyzer	Анализатор мощности
+history_chargers	Chargers	Зарядные устройства
+# Session detail
+session_title	Session	Сессия
+session_delete_title	Delete this session?	Удалить эту сессию?
+session_delete_body	Its samples and capacity estimate are removed. This can’t be undone.	Её замеры и оценка ёмкости будут удалены. Это нельзя отменить.
+session_duration	Duration	Длительность
+session_levels	Level	Уровень
+session_avg_power	Average power	Средняя мощность
+session_max_power	Max power	Макс. мощность
+session_min_power	Min power	Мин. мощность
+session_avg_temp	Average temperature	Средняя температура
+session_max_temp	Max temperature	Макс. температура
+session_energy	Energy into battery	Энергия в батарею
+session_charge	Charge into battery	Заряд в батарею
+session_rate	Average speed	Средняя скорость
+session_time_full	Time at 100%	Время на 100%
+session_time_hot	Time above %1$s °C	Время выше %1$s °C
+session_source	Connection	Подключение
+session_power_chart	Power and temperature	Мощность и температура
+session_level_chart	Charge level	Уровень заряда
+session_curve	Power by charge level	Мощность по уровню заряда
+session_basic_note	Recorded without detailed sampling: only start, end and occasional snapshots. Turn on detailed recording for charts.	Записано без подробных замеров: только начало, конец и редкие снимки. Включите подробную запись, чтобы видеть графики.
+session_gap_note	Recording had a gap of %1$s; totals for that period are missing.	В записи был пропуск %1$s; итоги за этот период отсутствуют.
+session_charger	Charger	Зарядное устройство
+session_charger_none	Not set	Не указано
+session_charger_add	Add charger…	Добавить зарядное…
+session_charger_name	Charger name, e.g. “65 W GaN + 1 m cable”	Название, например «65 Вт GaN + кабель 1 м»
+session_capacity	Capacity estimate	Оценка ёмкости
+session_capacity_none	This session didn’t qualify for a capacity estimate (needs detailed recording, ≥ 20%% gained, no long gaps, 10–45 °C).	Сессия не подошла для оценки ёмкости (нужны подробная запись, прибавка от 20%%, без длинных пропусков, 10–45 °C).
+session_note	Note	Заметка
+session_export_raw	Export raw samples (CSV)	Экспорт сырых замеров (CSV)
+session_not_found	Session not found. It may have been deleted.	Сессия не найдена. Возможно, её удалили.
+# Compare
+compare_title	Compare sessions	Сравнение сессий
+compare_a	Session A	Сессия A
+compare_b	Session B	Сессия B
+compare_speed	Speed	Скорость
+compare_diff	B vs A	B к A
