@@ -1,16 +1,10 @@
 package io.github.hesoyam.battery.ui
 
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,7 +38,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -73,6 +66,7 @@ import io.github.hesoyam.battery.feature.settings.BackgroundHelpScreen
 import io.github.hesoyam.battery.feature.settings.SettingsScreen
 
 object Routes {
+    const val HOME = "home"
     const val NOW = "now"
     const val HISTORY = "history"
     const val HEALTH = "health"
@@ -99,8 +93,6 @@ private val tabs = listOf(
     Tab(Routes.LAB, R.string.nav_lab, Icons.Rounded.Science),
 )
 
-private val tabRoutes = tabs.map { it.route }
-
 @Composable
 fun AppRoot(settings: AppSettings) {
     // Onboarding is not a destination: finishing it swaps the whole tree, so "back" never returns to it.
@@ -109,29 +101,56 @@ fun AppRoot(settings: AppSettings) {
     }
 }
 
+/**
+ * The four tabs with their bar are one destination, and everything else opens as a page over it. The
+ * page covers the bar too, so nothing under it has to move while it comes and goes.
+ */
 @Composable
 private fun MainNavigation() {
     val nav = rememberNavController()
+    val back: () -> Unit = { nav.popBackStack() }
+    val reduce = AppTheme.reduceMotion
+    NavHost(
+        navController = nav,
+        startDestination = Routes.HOME,
+        enterTransition = { if (reduce) fadeIn(Motion.enter()) else slideInHorizontally(Motion.page()) { it } },
+        exitTransition = { fadeOut(Motion.page(), targetAlpha = UNDER) },
+        popEnterTransition = { fadeIn(Motion.page(), initialAlpha = UNDER) },
+        popExitTransition = { if (reduce) fadeOut(Motion.enter()) else slideOutHorizontally(Motion.page()) { it } },
+    ) {
+        composable(Routes.HOME) { Tabs(open = { nav.navigate(it) }) }
+        composable(Routes.SETTINGS) { SettingsScreen(onBack = back, onOpenBackgroundHelp = { nav.navigate(Routes.BACKGROUND) }) }
+        composable(Routes.BACKGROUND) { BackgroundHelpScreen(onBack = back) }
+        composable(Routes.LIVE) { LiveMonitorScreen(onBack = back) }
+        composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = back) }
+        composable(Routes.DEVICE) { DeviceInfoScreen(onBack = back) }
+        composable(Routes.ANALYZER) { AnalyzerScreen(onBack = back) }
+        composable(Routes.CHARGERS) { ChargersScreen(onBack = back) }
+        composable(Routes.SESSION, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+            SessionDetailScreen(id = entry.arguments?.getLong("id") ?: 0, onBack = back)
+        }
+        composable(Routes.COMPARE, arguments = listOf(navArgument("a") { type = NavType.LongType }, navArgument("b") { type = NavType.LongType })) { entry ->
+            CompareScreen(a = entry.arguments?.getLong("a") ?: 0, b = entry.arguments?.getLong("b") ?: 0, onBack = back)
+        }
+    }
+}
+
+/** How far a screen dims while a page lies over it. */
+private const val UNDER = 0.45f
+
+@Composable
+private fun Tabs(open: (String) -> Unit) {
+    val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
-    val route = backStack?.destination?.route
     var barHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
-    // The bar lies over the content instead of resizing it, so opening a detail screen does not re-lay
-    // out the screen that is animating away.
-    Box(Modifier.fillMaxSize()) {
-        AppNavHost(nav, barHeight)
-        AnimatedVisibility(
-            visible = route == null || route in tabRoutes,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically(Motion.enter()) { it } + fadeIn(Motion.enter()),
-            exit = slideOutVertically(Motion.exit()) { it } + fadeOut(Motion.exit()),
-        ) {
-            BottomBar(route, Modifier.onSizeChanged { barHeight = with(density) { it.height.toDp() } }) { tab ->
-                nav.navigate(tab) {
-                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
+    Box(Modifier.fillMaxSize().background(AppTheme.palette.background)) {
+        TabHost(nav, barHeight, open)
+        BottomBar(backStack?.destination?.route, Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeight = with(density) { it.height.toDp() } }) { tab ->
+            nav.navigate(tab) {
+                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
             }
         }
     }
@@ -168,74 +187,45 @@ private fun BottomBar(route: String?, modifier: Modifier, onSelect: (String) -> 
     }
 }
 
-private typealias Scope = AnimatedContentTransitionScope<NavBackStackEntry>
-
-private val Scope.betweenTabs get() = initialState.destination.route in tabRoutes && targetState.destination.route in tabRoutes
-
-/** Tabs are peers and fade through; going deeper slides forward and back along one axis. */
+/** Tabs are peers and fade through each other. */
 @Composable
-private fun AppNavHost(nav: NavHostController, barHeight: Dp) {
-    val back: () -> Unit = { nav.popBackStack() }
-    val reduce = AppTheme.reduceMotion
-    fun Scope.enter(sign: Int): EnterTransition = when {
-        betweenTabs || reduce -> fadeIn(Motion.enter(Motion.MEDIUM, delayMs = 60))
-        else -> fadeIn(Motion.enter()) + slideInHorizontally(Motion.enter(Motion.LONG)) { sign * it / 8 }
-    }
-    fun Scope.exit(sign: Int): ExitTransition = when {
-        betweenTabs || reduce -> fadeOut(Motion.exit(90))
-        else -> fadeOut(Motion.exit()) + slideOutHorizontally(Motion.enter(Motion.LONG)) { sign * it / 8 }
-    }
+private fun TabHost(nav: NavHostController, barHeight: Dp, open: (String) -> Unit) {
     NavHost(
         navController = nav,
         startDestination = Routes.NOW,
-        enterTransition = { enter(1) },
-        exitTransition = { exit(-1) },
-        popEnterTransition = { enter(-1) },
-        popExitTransition = { exit(1) },
+        enterTransition = { fadeIn(Motion.enter(Motion.MEDIUM, delayMs = 60)) },
+        exitTransition = { fadeOut(Motion.exit(90)) },
     ) {
         fun tab(route: String, content: @Composable () -> Unit) = composable(route) {
             CompositionLocalProvider(LocalBottomBarHeight provides barHeight) { content() }
         }
         tab(Routes.NOW) {
             NowScreen(
-                onOpenLive = { nav.navigate(Routes.LIVE) },
-                onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) },
-                onOpenSettings = { nav.navigate(Routes.SETTINGS) },
-                onOpenSession = { nav.navigate(Routes.session(it)) },
-                onOpenBackgroundHelp = { nav.navigate(Routes.BACKGROUND) },
+                onOpenLive = { open(Routes.LIVE) },
+                onOpenDiagnostics = { open(Routes.DIAGNOSTICS) },
+                onOpenSettings = { open(Routes.SETTINGS) },
+                onOpenSession = { open(Routes.session(it)) },
+                onOpenBackgroundHelp = { open(Routes.BACKGROUND) },
             )
         }
         tab(Routes.HISTORY) {
             HistoryScreen(
-                onOpenSession = { nav.navigate(Routes.session(it)) },
-                onCompare = { a, b -> nav.navigate(Routes.compare(a, b)) },
-                onOpenAnalyzer = { nav.navigate(Routes.ANALYZER) },
-                onOpenChargers = { nav.navigate(Routes.CHARGERS) },
+                onOpenSession = { open(Routes.session(it)) },
+                onCompare = { a, b -> open(Routes.compare(a, b)) },
+                onOpenAnalyzer = { open(Routes.ANALYZER) },
+                onOpenChargers = { open(Routes.CHARGERS) },
             )
         }
-        tab(Routes.HEALTH) { HealthScreen(onOpenSettings = { nav.navigate(Routes.SETTINGS) }) }
+        tab(Routes.HEALTH) { HealthScreen(onOpenSettings = { open(Routes.SETTINGS) }) }
         tab(Routes.LAB) {
             LabScreen(
-                onOpenDevice = { nav.navigate(Routes.DEVICE) },
-                onOpenAnalyzer = { nav.navigate(Routes.ANALYZER) },
-                onOpenChargers = { nav.navigate(Routes.CHARGERS) },
-                onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) },
-                onOpenLive = { nav.navigate(Routes.LIVE) },
-                onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                onOpenDevice = { open(Routes.DEVICE) },
+                onOpenAnalyzer = { open(Routes.ANALYZER) },
+                onOpenChargers = { open(Routes.CHARGERS) },
+                onOpenDiagnostics = { open(Routes.DIAGNOSTICS) },
+                onOpenLive = { open(Routes.LIVE) },
+                onOpenSettings = { open(Routes.SETTINGS) },
             )
-        }
-        composable(Routes.SETTINGS) { SettingsScreen(onBack = back, onOpenBackgroundHelp = { nav.navigate(Routes.BACKGROUND) }) }
-        composable(Routes.BACKGROUND) { BackgroundHelpScreen(onBack = back) }
-        composable(Routes.LIVE) { LiveMonitorScreen(onBack = back) }
-        composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = back) }
-        composable(Routes.DEVICE) { DeviceInfoScreen(onBack = back) }
-        composable(Routes.ANALYZER) { AnalyzerScreen(onBack = back) }
-        composable(Routes.CHARGERS) { ChargersScreen(onBack = back) }
-        composable(Routes.SESSION, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
-            SessionDetailScreen(id = entry.arguments?.getLong("id") ?: 0, onBack = back)
-        }
-        composable(Routes.COMPARE, arguments = listOf(navArgument("a") { type = NavType.LongType }, navArgument("b") { type = NavType.LongType })) { entry ->
-            CompareScreen(a = entry.arguments?.getLong("a") ?: 0, b = entry.arguments?.getLong("b") ?: 0, onBack = back)
         }
     }
 }

@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
 import io.github.hesoyam.battery.designsystem.theme.Sky
 import io.github.hesoyam.battery.designsystem.theme.boundedSp
+import kotlin.random.Random
 import kotlin.math.abs
+import kotlin.math.sqrt
 
 /** A point of a crest: [x] is the share of the width, [y] the value in the units of the scene. */
 @Immutable
@@ -66,6 +68,26 @@ internal fun Path.crest(p: List<Offset>, move: Boolean = true) {
 /** Points in ascending x without repeats, which would make a slope infinite. */
 internal fun List<RidgePoint>.ordered(): List<RidgePoint> = sortedBy { it.x }.distinctBy { it.x }
 
+/** [x] is a share of the width, [y] of [STARS_DEPTH], [radius] is in dp. */
+internal class Star(val x: Float, val y: Float, val radius: Float, val alpha: Float, val color: Color)
+
+private const val STARS_DEPTH = 260
+
+/**
+ * The same sky on every screen: the seed is fixed, so stars do not jump when a header changes height.
+ * As in a real sky, places are random, faint stars are many and bright ones few.
+ */
+internal val starField: List<Star> = Random(41).run {
+    List(70) {
+        val bright = nextFloat().let { it * it * it }
+        Star(
+            x = nextFloat(), y = nextFloat(),
+            radius = 0.5f + 0.9f * bright, alpha = 0.4f + 0.6f * bright,
+            color = when (nextInt(6)) { 0 -> Color(0xFFFFE6C4); 1, 2 -> Color(0xFFCFDCFF); else -> Color.White },
+        )
+    }
+}
+
 /** Sky of a landscape. With [scene] it ends at the horizon, without it fades straight into the page. */
 fun Modifier.sky(sky: Sky, background: Color, scene: Boolean, stars: Boolean): Modifier = drawWithCache {
     val brush = if (scene) {
@@ -73,11 +95,15 @@ fun Modifier.sky(sky: Sky, background: Color, scene: Boolean, stars: Boolean): M
     } else {
         Brush.verticalGradient(0f to sky.top, 0.55f to lerp(sky.top, sky.middle, 0.7f), 1f to background)
     }
-    // A fixed pattern: stars must not jump when the header changes its height.
-    val points = if (stars) List(26) { i -> Offset((i * 97 % 390) / 390f, (50 + i * 53 % 190).dp.toPx()) } else emptyList()
+    val field = if (stars) starField else emptyList()
     onDrawBehind {
         drawRect(brush)
-        points.forEachIndexed { i, o -> if (o.y < size.height * 0.5f) drawCircle(Color.White, (0.6f + i % 3 * 0.35f).dp.toPx(), Offset(o.x * size.width, o.y), alpha = 0.25f + i % 4 * 0.13f) }
+        val reach = minOf(size.height * 0.62f, STARS_DEPTH.dp.toPx())
+        field.forEach { star ->
+            val y = star.y * STARS_DEPTH.dp.toPx()
+            // The glow above the horizon drowns the lower stars.
+            if (y < reach) drawCircle(star.color, star.radius.dp.toPx(), Offset(star.x * size.width, y), alpha = star.alpha * sqrt(1f - y / reach))
+        }
     }
 }
 
