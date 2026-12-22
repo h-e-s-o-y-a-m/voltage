@@ -2,7 +2,6 @@ package io.github.hesoyam.battery.feature.sessions
 
 import android.content.Context
 import android.net.Uri
-import androidx.compose.foundation.layout.size
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,17 +20,18 @@ import io.github.hesoyam.battery.model.ChargerProfile
 import io.github.hesoyam.battery.model.ChargingSession
 import io.github.hesoyam.battery.monitor.AnalyticsRepository
 import io.github.hesoyam.battery.ui.ridge
-import io.github.hesoyam.battery.ui.text
 import io.github.hesoyam.battery.ui.usualRidge
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
@@ -55,20 +55,26 @@ data class HistoryUiState(
 class HistoryViewModel @Inject constructor(history: HistoryRepository, settings: SettingsRepository) : ViewModel() {
     private val selection = MutableStateFlow<Set<Long>?>(null)
 
-    private val finished = ConcurrentHashMap<Long, List<RidgePoint>>()
+    /** Curve with the state of the session it was made from: a charge continued after a short break changes both. */
+    private class Curve(private val endTime: Long?, private val samples: Int, val points: List<RidgePoint>) {
+        fun isOf(s: ChargingSession) = !s.isOngoing && endTime == s.endTime && samples == s.stats.sampleCount
+    }
 
-    /** Newest sessions first, in portions, so that the visible rows do not wait for the whole history. */
+    private val cache = ConcurrentHashMap<Long, Curve>()
+
+    private fun known(): Map<Long, List<RidgePoint>> = cache.mapValues { it.value.points }
+
+    /**
+     * Newest sessions first, in portions, so that the visible rows do not wait for the whole history.
+     * An outdated curve stays until the new one is ready, otherwise the row would blink.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
     private val curves = history.sessions().transformLatest { all ->
-        val known = HashMap(finished.filterKeys { id -> all.any { it.id == id } })
-        emit(known.toMap())
-        all.filter { it.id !in known }.chunked(12).forEach { part ->
-            part.forEach { s ->
-                val curve = history.powerByLevel(s.id).ridge()
-                known[s.id] = curve
-                if (!s.isOngoing) finished[s.id] = curve
-            }
-            emit(known.toMap())
+        cache.keys.retainAll(all.mapTo(HashSet()) { it.id })
+        emit(known())
+        all.filter { cache[it.id]?.isOf(it) != true }.chunked(12).forEach { part ->
+            part.forEach { s -> cache[s.id] = Curve(s.endTime, s.stats.sampleCount, history.powerByLevel(s.id).ridge()) }
+            emit(known())
         }
     }
 
@@ -119,6 +125,9 @@ class SessionDetailViewModel @Inject constructor(
 ) : ViewModel() {
     private val id: Long = saved.get<Long>("id") ?: 0
 
+    /** Set before the session is deleted: the page keeps its contents while it slides away. */
+    @Volatile private var deleted = false
+
     val state: StateFlow<SessionUiState> = combine(
         history.session(id), history.samples(id), history.capacityEstimates(), history.chargers(), combine(settings.settings, analytics.model) { st, m -> st to m },
     ) { s, samples, estimates, chargers, (st, model) ->
@@ -128,9 +137,13 @@ class SessionDetailViewModel @Inject constructor(
             usual = model.levelCurve.usualRidge(),
             estimate = estimates.firstOrNull { it.sessionId == id }, chargers = chargers, tempThreshold = st.statsTempThresholdC,
         )
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SessionUiState())
+    }.filter { !deleted }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SessionUiState())
 
-    fun delete(onDone: () -> Unit) = viewModelScope.launch { history.deleteSession(id); onDone() }
+    fun delete(onDone: () -> Unit) = viewModelScope.launch {
+        deleted = true
+        history.deleteSession(id)
+        onDone()
+    }
 
     fun setCharger(profileId: Long?) = viewModelScope.launch { history.setCharger(id, profileId) }
 
@@ -149,7 +162,7 @@ class SessionDetailViewModel @Inject constructor(
 
     fun exportSamples(context: android.content.Context, uri: Uri, onResult: (Boolean) -> Unit) = viewModelScope.launch {
         val ok = try {
-            withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { export.writeSamplesCsv(it, id) } ?: error("no stream") }
+            withContext(NonCancellable + Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { export.writeSamplesCsv(it, id) } ?: error("no stream") }
             true
         } catch (e: CancellationException) {
             throw e

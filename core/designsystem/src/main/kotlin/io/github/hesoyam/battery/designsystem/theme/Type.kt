@@ -1,6 +1,5 @@
 package io.github.hesoyam.battery.designsystem.theme
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable

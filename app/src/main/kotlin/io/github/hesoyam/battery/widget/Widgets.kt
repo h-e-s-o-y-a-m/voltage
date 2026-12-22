@@ -8,6 +8,10 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
@@ -54,9 +58,11 @@ import io.github.hesoyam.battery.domain.power.ChargingClassifier
 import io.github.hesoyam.battery.model.BatterySample
 import io.github.hesoyam.battery.model.BatterySnapshot
 import io.github.hesoyam.battery.ui.Fmt
-import io.github.hesoyam.battery.ui.description
 import io.github.hesoyam.battery.ui.label
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -67,7 +73,13 @@ interface WidgetEntryPoint {
 
 /** Widgets refresh on power events, from the session recorder (≤ 1/min) and the 30-min worker. */
 object WidgetUpdater {
+    private val _turn = MutableStateFlow(0)
+
+    /** Grows with every update. */
+    internal val turn: StateFlow<Int> = _turn.asStateFlow()
+
     suspend fun updateAll(context: Context) {
+        _turn.update { it + 1 }
         runCatching {
             val manager = GlanceAppWidgetManager(context)
             if (manager.getGlanceIds(CompactWidget::class.java).isNotEmpty()) CompactWidget().updateAll(context)
@@ -84,6 +96,17 @@ private suspend fun load(context: Context, withHistory: Boolean): WidgetData {
     val snap = runCatching { ep.provider().read()?.snapshot }.getOrNull()
     val samples = if (withHistory) runCatching { ep.history().samplesSince(System.currentTimeMillis() - 3 * 3_600_000L) }.getOrDefault(emptyList()) else emptyList()
     return WidgetData(snap, samples)
+}
+
+/**
+ * [first] until the next update, then whatever [load] returns. Glance keeps a widget running for
+ * about a minute and answers an update by drawing it again, so data read before that would stay.
+ */
+@Composable
+internal fun <T> fresh(first: T, since: Int, turns: StateFlow<Int>, load: suspend () -> T): T {
+    val turn by turns.collectAsState()
+    val data by produceState(first, turn) { if (turn != since) value = load() }
+    return data
 }
 
 /**
@@ -135,9 +158,11 @@ private fun Temperature(context: Context, s: BatterySnapshot?, modifier: GlanceM
 class CompactWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Single
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = load(context, false)
-        val picture = landscape(400, 200, data.snapshot?.isPlugged == true, emptyList(), 0f, 0f)
+        val since = WidgetUpdater.turn.value
+        val first = load(context, false)
         provideContent {
+            val data = fresh(first, since, WidgetUpdater.turn) { load(context, false) }
+            val picture = remember(data) { landscape(400, 200, data.snapshot?.isPlugged == true, emptyList(), 0f, 0f) }
             Scene(picture, null) {
                 Column(GlanceModifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { Level(context, data.snapshot, 34, time = null) }
             }
@@ -148,9 +173,11 @@ class CompactWidget : GlanceAppWidget() {
 class MediumWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Single
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = load(context, false)
-        val picture = landscape(600, 300, data.snapshot?.isPlugged == true, emptyList(), 0f, 0f)
+        val since = WidgetUpdater.turn.value
+        val first = load(context, false)
         provideContent {
+            val data = fresh(first, since, WidgetUpdater.turn) { load(context, false) }
+            val picture = remember(data) { landscape(600, 300, data.snapshot?.isPlugged == true, emptyList(), 0f, 0f) }
             Scene(picture, null) {
                 Column(GlanceModifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Level(context, data.snapshot, 36, time = R.string.widget_as_of)
@@ -168,9 +195,11 @@ class MediumWidget : GlanceAppWidget() {
 class LargeWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Single
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = load(context, true)
-        val picture = landscape(600, 500, data.snapshot?.isPlugged == true, data.samples, 0.4f, 0.74f)
+        val since = WidgetUpdater.turn.value
+        val first = load(context, true)
         provideContent {
+            val data = fresh(first, since, WidgetUpdater.turn) { load(context, true) }
+            val picture = remember(data) { landscape(600, 500, data.snapshot?.isPlugged == true, data.samples, 0.4f, 0.74f) }
             val s = data.snapshot
             Scene(picture, if (data.samples.size >= 2) context.getString(R.string.widget_chart_desc) else null) {
                 Column(GlanceModifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {

@@ -34,8 +34,9 @@ object Fmt {
     }
 
     private fun locale(): Locale = Locale.getDefault()
+    private fun notZero(text: String): Boolean = text.any { Character.digit(it, 10) > 0 }
     /** A real minus sign is as wide as a digit; "-0,0" is shown as zero. */
-    private fun sign(text: String): String = if (text.startsWith("-")) text.drop(1).let { t -> if (t.any { it.isDigit() && it != '0' }) "\u2212$t" else t } else text
+    private fun sign(text: String): String = if (text.startsWith("-")) text.drop(1).let { t -> if (notZero(t)) "\u2212$t" else t } else text
     fun d(v: Double, decimals: Int): String = sign(String.format(locale(), "%.${decimals}f", v))
     fun watts(w: Double): String = d(w, if (abs(w) < 10) 2 else 1)
     fun volts(mv: Int): String = d(mv / 1000.0, 2)
@@ -45,7 +46,7 @@ object Fmt {
     fun tick(v: Double): String = d(v, if (abs(v % 1.0) < 1e-6) 0 else if (abs(v * 10 % 1.0) < 1e-6) 1 else 2)
     fun pct(p: Int): String = p.toString()
     fun mah(v: Double): String = String.format(locale(), "%,.0f", v)
-    fun signed(v: Double, decimals: Int): String = (if (v > 0) "+" else "") + d(v, decimals)
+    fun signed(v: Double, decimals: Int): String = d(v, decimals).let { if (v > 0 && notZero(it)) "+$it" else it }
     fun time(ts: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT, locale()).format(Date(ts))
     fun dateTime(ts: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale()).format(Date(ts))
     fun date(ts: Long): String = DateFormat.getDateInstance(DateFormat.MEDIUM, locale()).format(Date(ts))

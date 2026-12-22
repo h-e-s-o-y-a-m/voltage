@@ -16,6 +16,7 @@ import io.github.hesoyam.battery.service.SessionRecorderService
 import io.github.hesoyam.battery.widget.WidgetUpdater
 import io.github.hesoyam.battery.work.SnapshotWorker
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -59,7 +60,7 @@ class SettingsViewModel @Inject constructor(
 
     fun restore(uri: Uri) = viewModelScope.launch {
         val msg = try {
-            val result = withContext(Dispatchers.IO) {
+            val result = withContext(NonCancellable + Dispatchers.IO) {
                 context.contentResolver.openInputStream(uri)?.use { export.restore(it) } ?: error("no stream")
             }
             WidgetUpdater.updateAll(context)
@@ -78,7 +79,8 @@ class SettingsViewModel @Inject constructor(
 
     private fun write(uri: Uri, block: suspend (java.io.OutputStream) -> Unit) = viewModelScope.launch {
         val ok = try {
-            withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { block(it) } ?: error("no stream") }
+            // Leaving the screen must not cut the file short.
+            withContext(NonCancellable + Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { block(it) } ?: error("no stream") }
             true
         } catch (e: Exception) {
             false

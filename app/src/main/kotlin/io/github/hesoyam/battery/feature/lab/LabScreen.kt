@@ -47,7 +47,6 @@ import io.github.hesoyam.battery.ui.Note
 import io.github.hesoyam.battery.ui.ScreenList
 import io.github.hesoyam.battery.ui.SwitchRow
 import io.github.hesoyam.battery.ui.label
-import kotlinx.coroutines.flow.first
 
 @Composable
 fun LabScreen(

@@ -1,10 +1,8 @@
 package io.github.hesoyam.battery.monitor
 
-import androidx.compose.foundation.layout.size
 import io.github.hesoyam.battery.data.capabilities.CapabilityRepository
 import io.github.hesoyam.battery.data.repository.HistoryRepository
 import io.github.hesoyam.battery.data.settings.SettingsRepository
-import io.github.hesoyam.battery.designsystem.chart.Bin
 import io.github.hesoyam.battery.domain.analytics.PowerCurveAnalyzer
 import io.github.hesoyam.battery.domain.health.HealthAssessment
 import io.github.hesoyam.battery.domain.health.HealthCalculator

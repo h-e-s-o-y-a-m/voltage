@@ -53,17 +53,15 @@ class LabViewModel @Inject constructor(
 
     init { shizuku.refreshState() }
 
-    fun onVisible() = telemetry.acquire(OWNER, 1_000)
-    fun onHidden() = telemetry.release(OWNER)
-    override fun onCleared() = telemetry.release(OWNER)
+    fun onVisible() = telemetry.acquire(this, 1_000)
+    fun onHidden() = telemetry.release(this)
+    override fun onCleared() = telemetry.release(this)
 
     fun reprobe() = viewModelScope.launch { capabilities.reprobe() }
     fun requestShizuku() = shizuku.requestPermission()
     fun readPrivileged() = viewModelScope.launch { shizuku.readPowerSupply() }
     fun setHighRes(on: Boolean) = viewModelScope.launch { settings.update { it.copy(highResolutionRecording = on) } }
     fun setWakeLock(on: Boolean) = viewModelScope.launch { settings.update { it.copy(wakeLockWhileCharging = on) } }
-
-    private companion object { const val OWNER = "lab" }
 }
 
 @HiltViewModel

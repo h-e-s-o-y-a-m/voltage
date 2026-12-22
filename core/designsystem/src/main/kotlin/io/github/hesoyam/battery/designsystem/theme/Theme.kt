@@ -1,7 +1,6 @@
 package io.github.hesoyam.battery.designsystem.theme
 
 import android.provider.Settings
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme

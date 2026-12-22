@@ -18,7 +18,8 @@ fun List<PowerCurveAnalyzer.Bin>.usualRidge(): List<RidgePoint> =
 /** What a landscape shows, for screen readers: power at every tenth of the charge. */
 @Composable
 fun ridgeDescription(title: String, points: List<RidgePoint>): String {
-    val parts = points.groupBy { (it.x * 10).toInt() }.toSortedMap().map { (tenth, list) ->
+    if (points.isEmpty()) return title
+    val parts = points.groupBy { (it.x * 10).toInt().coerceAtMost(9) }.toSortedMap().map { (tenth, list) ->
         stringResource(R.string.ridge_desc_part, tenth * 10, tenth * 10 + 10, Fmt.tick(Math.round(list.map { it.y }.average()).toDouble()), Fmt.u.w)
     }
     return title + ". " + parts.joinToString("; ")

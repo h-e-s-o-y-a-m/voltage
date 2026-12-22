@@ -63,7 +63,6 @@ import io.github.hesoyam.battery.ui.Note
 import io.github.hesoyam.battery.ui.ScreenList
 import io.github.hesoyam.battery.ui.color
 import io.github.hesoyam.battery.ui.label
-import io.github.hesoyam.battery.ui.text
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -92,10 +91,9 @@ class DiagnosticsViewModel @Inject constructor(
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiagUiState())
 
-    fun onVisible() = telemetry.acquire(OWNER, 1_000)
-    fun onHidden() = telemetry.release(OWNER)
-    override fun onCleared() = telemetry.release(OWNER)
-    private companion object { const val OWNER = "diagnostics" }
+    fun onVisible() = telemetry.acquire(this, 1_000)
+    fun onHidden() = telemetry.release(this)
+    override fun onCleared() = telemetry.release(this)
 }
 
 @Composable

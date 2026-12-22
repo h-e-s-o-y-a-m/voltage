@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Delete
@@ -64,7 +63,6 @@ import io.github.hesoyam.battery.ui.durationText
 import io.github.hesoyam.battery.ui.label
 import io.github.hesoyam.battery.ui.ridgeDescription
 import io.github.hesoyam.battery.ui.ridgeTop
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable

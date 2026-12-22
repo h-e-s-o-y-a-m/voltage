@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.ElectricalServices
@@ -76,7 +75,6 @@ import io.github.hesoyam.battery.ui.missing
 import io.github.hesoyam.battery.ui.ridgeDescription
 import io.github.hesoyam.battery.ui.ridgeTop
 import kotlin.math.abs
-import kotlinx.coroutines.flow.first
 
 @Composable
 fun NowScreen(
@@ -91,6 +89,7 @@ fun NowScreen(
     val context = LocalContext.current
     LifecycleStartEffect(Unit) {
         vm.onVisible()
+        vm.retryRecorder(context)
         onStopOrDispose { vm.onHidden() }
     }
     LaunchedEffect(Unit) { vm.ensureRecorder(context) }

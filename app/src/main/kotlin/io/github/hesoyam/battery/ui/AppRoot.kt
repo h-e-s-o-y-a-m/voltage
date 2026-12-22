@@ -32,6 +32,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +55,7 @@ import androidx.lifecycle.compose.rememberLifecycleOwner
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -116,26 +118,61 @@ fun AppRoot(settings: AppSettings) {
     }
 }
 
+@Composable
+private fun MainNavigation() = PageHost(tabs = { open -> Tabs(open) }) {
+    page(Routes.SETTINGS) { SettingsScreen(onBack = back, onOpenBackgroundHelp = { open(Routes.BACKGROUND) }) }
+    page(Routes.BACKGROUND) { BackgroundHelpScreen(onBack = back) }
+    page(Routes.LIVE) { LiveMonitorScreen(onBack = back) }
+    page(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = back) }
+    page(Routes.DEVICE) { DeviceInfoScreen(onBack = back) }
+    page(Routes.ANALYZER) { AnalyzerScreen(onBack = back) }
+    page(Routes.CHARGERS) { ChargersScreen(onBack = back) }
+    page(Routes.SESSION, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+        SessionDetailScreen(id = entry.arguments?.getLong("id") ?: 0, onBack = back)
+    }
+    page(Routes.COMPARE, listOf(navArgument("a") { type = NavType.LongType }, navArgument("b") { type = NavType.LongType })) { entry ->
+        CompareScreen(a = entry.arguments?.getLong("a") ?: 0, b = entry.arguments?.getLong("b") ?: 0, onBack = back)
+    }
+}
+
+/**
+ * Ways out of one page. They work only while the page is the current one: it still receives touches
+ * while it slides away, and a second tap would close or open something else.
+ */
+internal class PageNav(private val nav: NavHostController, private val entry: NavBackStackEntry) {
+    private val current get() = nav.currentBackStackEntry?.id == entry.id
+    val back: () -> Unit = { if (current) nav.popBackStack() }
+    val open: (String) -> Unit = { if (current) nav.navigate(it) }
+}
+
+internal class PageScope(private val graph: NavGraphBuilder, private val nav: NavHostController) {
+    fun page(route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable PageNav.(NavBackStackEntry) -> Unit) = graph.composable(route, arguments) { entry ->
+        val here = remember(entry) { PageNav(nav, entry) }
+        // Takes the touches that miss its controls, otherwise they would reach the tabs below.
+        Box(Modifier.fillMaxSize().pointerInput(Unit) {}) { here.content(entry) }
+    }
+}
+
 /**
  * The four tabs with their bar stay composed all the time, and everything else opens as a page over
  * them. Rebuilding a tab takes several frames, which made every return start with a hitch.
  */
 @Composable
-private fun MainNavigation() {
+internal fun PageHost(tabs: @Composable (open: (String) -> Unit) -> Unit, pages: PageScope.() -> Unit) {
     val nav = rememberNavController()
-    val back: () -> Unit = { nav.popBackStack() }
     val reduce = AppTheme.reduceMotion
     val ground = AppTheme.palette.background
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
     val covered = route != null && route != Routes.HOME
-    var visible by remember { mutableStateOf(true) }
+    var visible by rememberSaveable { mutableStateOf(true) }
 
     Box(Modifier.fillMaxSize()) {
         // Under a page the tabs are stopped: no polling, no back handling, nothing for a screen reader.
         val owner = rememberLifecycleOwner(maxLifecycle = if (covered) Lifecycle.State.CREATED else Lifecycle.State.RESUMED)
         CompositionLocalProvider(LocalLifecycleOwner provides owner) {
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (visible) 1f else 0f }.then(if (covered) Modifier.clearAndSetSemantics {} else Modifier)) {
-                Tabs(open = { nav.navigate(it) })
+                // The tabs can still be touched beside a page that is sliding in: the first tap wins.
+                tabs { if (nav.currentDestination?.route == Routes.HOME) nav.navigate(it) }
             }
         }
         NavHost(
@@ -158,23 +195,7 @@ private fun MainNavigation() {
                     onDispose { visible = false }
                 }
             }
-            fun page(route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable (NavBackStackEntry) -> Unit) = composable(route, arguments) {
-                // Takes the touches that miss its controls, otherwise they would reach the tabs below.
-                Box(Modifier.fillMaxSize().pointerInput(Unit) {}) { content(it) }
-            }
-            page(Routes.SETTINGS) { SettingsScreen(onBack = back, onOpenBackgroundHelp = { nav.navigate(Routes.BACKGROUND) }) }
-            page(Routes.BACKGROUND) { BackgroundHelpScreen(onBack = back) }
-            page(Routes.LIVE) { LiveMonitorScreen(onBack = back) }
-            page(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = back) }
-            page(Routes.DEVICE) { DeviceInfoScreen(onBack = back) }
-            page(Routes.ANALYZER) { AnalyzerScreen(onBack = back) }
-            page(Routes.CHARGERS) { ChargersScreen(onBack = back) }
-            page(Routes.SESSION, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
-                SessionDetailScreen(id = entry.arguments?.getLong("id") ?: 0, onBack = back)
-            }
-            page(Routes.COMPARE, listOf(navArgument("a") { type = NavType.LongType }, navArgument("b") { type = NavType.LongType })) { entry ->
-                CompareScreen(a = entry.arguments?.getLong("a") ?: 0, b = entry.arguments?.getLong("b") ?: 0, onBack = back)
-            }
+            PageScope(this, nav).pages()
         }
     }
 }

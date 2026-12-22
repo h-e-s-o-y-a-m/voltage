@@ -41,4 +41,21 @@ class ChartMathTest {
         assertThat(points.nearest(500)!!.x).isEqualTo(20)
         assertThat(listOf(ChartPoint(0, null)).nearest(0)).isNull()
     }
+
+    @Test fun nearestOfNothingIsNothing() {
+        assertThat(emptyList<ChartPoint>().nearest(5)).isNull()
+        assertThat(listOf(ChartPoint(1, null)).nearest(5)).isNull()
+    }
+
+    @Test fun emptyDataHasAnAxisAndNoSegments() {
+        assertThat(niceAxis(emptyList(), 0.0).ticks).containsExactly(0.0, 0.5, 1.0).inOrder()
+        assertThat(segments(emptyList(), 100)).isEmpty()
+        assertThat(segments(listOf(ChartPoint(1, null)), 100)).isEmpty()
+    }
+
+    @Test fun axisWithoutZeroStaysNearTheData() {
+        val axis = niceAxis(listOf(4_810.0, 4_990.0), null)
+        assertThat(axis.min).isAtLeast(4_700.0)
+        assertThat(axis.max).isAtMost(5_100.0)
+    }
 }

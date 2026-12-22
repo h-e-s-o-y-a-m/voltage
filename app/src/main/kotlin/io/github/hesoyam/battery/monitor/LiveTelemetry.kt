@@ -25,7 +25,7 @@ import javax.inject.Singleton
 class LiveTelemetry @Inject constructor(private val provider: BatteryDataProvider) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val owners = LinkedHashMap<String, Long>()
+    private val owners = LinkedHashMap<Any, Long>()
     private var job: Job? = null
     private var runningInterval = 0L
 
@@ -37,14 +37,15 @@ class LiveTelemetry @Inject constructor(private val provider: BatteryDataProvide
     /** Recent samples (at most [HISTORY_LIMIT], ~2 h at 1 s). */
     val history: StateFlow<List<BatterySample>> = _history.asStateFlow()
 
+    /** [owner] is the consumer itself: the same screen can be open twice while one copy slides away. */
     @Synchronized
-    fun acquire(owner: String, intervalMs: Long) {
+    fun acquire(owner: Any, intervalMs: Long) {
         owners[owner] = intervalMs
         restartIfNeeded()
     }
 
     @Synchronized
-    fun release(owner: String) {
+    fun release(owner: Any) {
         owners.remove(owner)
         restartIfNeeded()
     }

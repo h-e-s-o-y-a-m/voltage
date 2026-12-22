@@ -26,6 +26,7 @@ import io.github.hesoyam.battery.ui.usualRidge
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -101,16 +102,19 @@ class NowViewModel @Inject constructor(
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NowUiState())
 
-    fun onVisible() = telemetry.acquire(OWNER, 1_000)
+    fun onVisible() = telemetry.acquire(this, 1_000)
 
-    fun onHidden() = telemetry.release(OWNER)
+    fun onHidden() = telemetry.release(this)
+
+    private var repair: Job? = null
 
     /**
      * Repairs the session state if the system never delivered a power event, and starts the detailed
      * recorder if it is on but not running (allowed from the foreground).
      */
     fun ensureRecorder(context: android.content.Context) {
-        viewModelScope.launch {
+        if (repair?.isActive == true) return
+        repair = viewModelScope.launch {
             val s = settings.current()
             val reading = telemetry.readOnce() ?: return@launch
             reading.toSample()?.let { recorder.reconcile(it) }
@@ -118,6 +122,11 @@ class NowViewModel @Inject constructor(
                 if (SessionRecorderService.start(context)) settings.update { it.copy(recorderStartBlocked = false) }
             }
         }
+    }
+
+    /** The screen is back, perhaps from the background settings: tries again what Android refused before. */
+    fun retryRecorder(context: android.content.Context) {
+        viewModelScope.launch { if (settings.current().recorderStartBlocked) ensureRecorder(context) }
     }
 
     fun enableDetailedRecording(context: android.content.Context) {
@@ -128,12 +137,10 @@ class NowViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        telemetry.release(OWNER)
+        telemetry.release(this)
     }
 
     companion object {
-        private const val OWNER = "now-screen"
-
         /** Top of the power chart: next "nice" value above the highest power shown (min 10 W). */
         fun gaugeScale(maxSeen: Double): Double {
             val steps = listOf(10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 65.0, 80.0, 100.0, 120.0, 150.0, 200.0, 240.0)

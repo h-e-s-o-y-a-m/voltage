@@ -19,4 +19,18 @@ class RidgeTest {
         val p = listOf(RidgePoint(0.5f, 3.0), RidgePoint(0.2f, 1.0), RidgePoint(0.5f, 9.0)).ordered()
         assertThat(p.map { it.x }).containsExactly(0.2f, 0.5f).inOrder()
     }
+
+    @Test fun `a single point or none draws without a slope`() {
+        assertThat(monotoneSlopes(emptyList())).isEmpty()
+        assertThat(monotoneSlopes(listOf(Offset(1f, 1f))).toList()).containsExactly(0f)
+    }
+
+    @Test fun `stars look like a sky, faint ones prevail and all fit the picture`() {
+        assertThat(starField.all { it.x in 0f..1f && it.y in 0f..1f && it.alpha in 0f..1f && it.radius > 0f }).isTrue()
+        assertThat(starField.count { it.alpha < 0.6f }).isGreaterThan(starField.size / 2)
+        assertThat(starField.any { it.alpha > 0.9f }).isTrue()
+        // No row or column: places do not repeat.
+        assertThat(starField.map { (it.x * 1_000).toInt() }.toSet().size).isGreaterThan(starField.size * 9 / 10)
+        assertThat(starField.map { (it.y * 1_000).toInt() }.toSet().size).isGreaterThan(starField.size * 9 / 10)
+    }
 }

@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Domain unit tests | `core/domain/src/test` | JVM | `./gradlew :core:domain:test` |
 | Data tests (Robolectric) | `core/data/src/test` | JVM | `./gradlew :core:data:testDebugUnitTest` |
-| App UI tests and EN/RU string parity (Robolectric, Compose) | `app/src/test` | JVM | `./gradlew :app:testDebugUnitTest` |
+| App tests: navigation, view models, widget refresh, alerts, components, spoken text, EN/RU string parity (Robolectric, Compose) | `app/src/test` | JVM | `./gradlew :app:testDebugUnitTest` |
 | Real-device telemetry (instrumented) | `core/data/src/androidTest` | Phone | [Instrumented tests on a phone](#instrumented-tests-on-a-phone) |
 | Android Lint | — | JVM | `./gradlew lintDebug` |
 

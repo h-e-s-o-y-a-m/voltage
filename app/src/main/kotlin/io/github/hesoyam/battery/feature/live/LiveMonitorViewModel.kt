@@ -99,11 +99,9 @@ class LiveMonitorViewModel @Inject constructor(
 
     fun setKeepScreenOn(on: Boolean) = viewModelScope.launch { settings.update { it.copy(keepScreenOnLive = on) } }
 
-    fun onVisible() = telemetry.acquire(OWNER, 1_000)
+    fun onVisible() = telemetry.acquire(this, 1_000)
 
-    fun onHidden() = telemetry.release(OWNER)
+    fun onHidden() = telemetry.release(this)
 
-    override fun onCleared() = telemetry.release(OWNER)
-
-    private companion object { const val OWNER = "live-monitor" }
+    override fun onCleared() = telemetry.release(this)
 }
