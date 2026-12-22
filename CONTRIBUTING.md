@@ -21,3 +21,16 @@ CI runs the same checks on pushes to `main` and on pull requests.
 ## Commits
 
 Short imperative subject, body explaining why. One logical change per commit.
+
+## Release signing
+
+`./gradlew :app:assembleRelease` signs the APK with the key described in `keystore.properties` in the project root, which git ignores, or in environment variables:
+
+| `keystore.properties` | Environment variable |
+|---|---|
+| `storeFile` | `VOLTAGE_KEYSTORE` |
+| `storePassword` | `VOLTAGE_KEYSTORE_PASSWORD` |
+| `keyAlias` | `VOLTAGE_KEY_ALIAS` |
+| `keyPassword` | `VOLTAGE_KEY_PASSWORD` |
+
+Without a keystore path the debug key is used. A build signed with a different key does not install over an existing one.

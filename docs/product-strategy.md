@@ -1,6 +1,6 @@
 # Product strategy
 
-Research behind these decisions: [market research](market-research.md), [competitor analysis](competitor-analysis.md), [user pain points](user-pain-points.md), [open-source apps](research/open-source-analysis.md). Current features: [README](../README.md#what-it-does).
+Research behind these decisions: [market research](market-research.md), [competitor analysis](competitor-analysis.md), [user pain points](user-pain-points.md), [open-source apps](research/open-source-analysis.md). Current features: [README](../README.md#screens).
 
 ## Who it is for
 

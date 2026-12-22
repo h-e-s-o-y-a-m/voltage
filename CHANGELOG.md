@@ -1,14 +1,18 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 — 2026-12-22
 
-- Redesigned screens: aligned panels and values, readable secondary text in both themes, status bar icons that follow the app theme.
-- Charts have round axis steps and no longer block vertical scrolling. The session comparison shows both sessions on one chart.
-- The Now screen uses less processor time while charging.
+- New design: power by charge level is drawn as a mountain ridge, with your usual power behind the current charge. New icon and typeface, light and dark themes, matching widgets.
+- Pages slide in and out smoothly, and fast double taps no longer open a page twice or leave an empty screen.
+- History shows the ridge of every charge. The session comparison shows both sessions on one chart.
 - Charging can be recorded even if Android does not tell the app that a charger was connected. Such a session may start late.
+- If Android blocked detailed recording, it starts when you return to the Now screen after allowing background work.
+- The time-to-full forecast can use your charging history. One long slow charge no longer distorts your usual power.
+- Exports and backups are written to the end even if you leave the screen.
+- Widgets no longer keep the old state when a charger is connected and removed within a minute.
 - Deleting history or a session during recording no longer crashes the app.
-- The time-to-full forecast can use your charging history.
 - Restored backups no longer contain sessions that never end.
+- The Now screen uses less processor time while charging.
 
 ## 0.1.0 — 2026-12-18
 

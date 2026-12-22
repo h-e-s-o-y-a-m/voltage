@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
@@ -239,7 +240,7 @@ private fun BottomBar(route: String?, modifier: Modifier, onSelect: (String) -> 
                 label = {
                     // Four tabs leave about 85 dp per name, so a long one shrinks instead of being cut.
                     Text(
-                        stringResource(tab.label), maxLines = 1, softWrap = false,
+                        stringResource(tab.label), Modifier.padding(horizontal = 4.dp), maxLines = 1, softWrap = false,
                         autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize, stepSize = 0.25.sp),
                     )
                 },
