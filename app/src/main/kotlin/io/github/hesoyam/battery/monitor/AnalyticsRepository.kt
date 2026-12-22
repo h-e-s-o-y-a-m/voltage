@@ -1,15 +1,20 @@
 package io.github.hesoyam.battery.monitor
 
+import androidx.compose.foundation.layout.size
 import io.github.hesoyam.battery.data.capabilities.CapabilityRepository
 import io.github.hesoyam.battery.data.repository.HistoryRepository
 import io.github.hesoyam.battery.data.settings.SettingsRepository
+import io.github.hesoyam.battery.designsystem.chart.Bin
 import io.github.hesoyam.battery.domain.analytics.PowerCurveAnalyzer
 import io.github.hesoyam.battery.domain.health.HealthAssessment
 import io.github.hesoyam.battery.domain.health.HealthCalculator
 import io.github.hesoyam.battery.model.DataSource
 import io.github.hesoyam.battery.model.RecordingQuality
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,8 +25,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Design capacity with its provenance (user value wins over the system value). */
 data class DesignCapacity(val mah: Int, val source: DataSource)
@@ -56,13 +59,12 @@ class AnalyticsRepository @Inject constructor(
         .distinctUntilChanged()
         .debounce(500)
         .mapLatest { ids ->
-            val samples = history.recentChargingSamples()
             val perSession = ids.take(20).map { history.samplesOnce(it) }
             HistoryModel(
-                levelCurve = PowerCurveAnalyzer.byLevel(samples),
-                temperatureCurve = PowerCurveAnalyzer.byTemperature(samples),
+                levelCurve = PowerCurveAnalyzer.byLevelAcross(perSession),
+                temperatureCurve = PowerCurveAnalyzer.byTemperatureAcross(perSession),
                 rateBands = PowerCurveAnalyzer.ratePerLevelBand(perSession),
-                chargingSampleCount = samples.size,
+                chargingSampleCount = perSession.sumOf { it.size },
             )
         }
         .stateIn(scope, SharingStarted.Eagerly, HistoryModel())

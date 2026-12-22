@@ -1,6 +1,8 @@
 package io.github.hesoyam.battery.feature.sessions
 
+import android.content.Context
 import android.net.Uri
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.hesoyam.battery.data.export.ExportService
 import io.github.hesoyam.battery.data.repository.HistoryRepository
 import io.github.hesoyam.battery.data.settings.SettingsRepository
+import io.github.hesoyam.battery.designsystem.chart.RidgePoint
 import io.github.hesoyam.battery.domain.analytics.HistoryAnalytics
 import io.github.hesoyam.battery.domain.analytics.PowerCurveAnalyzer
 import io.github.hesoyam.battery.domain.insight.Insight
@@ -16,9 +19,15 @@ import io.github.hesoyam.battery.model.BatterySample
 import io.github.hesoyam.battery.model.CapacityEstimate
 import io.github.hesoyam.battery.model.ChargerProfile
 import io.github.hesoyam.battery.model.ChargingSession
+import io.github.hesoyam.battery.monitor.AnalyticsRepository
+import io.github.hesoyam.battery.ui.ridge
+import io.github.hesoyam.battery.ui.text
+import io.github.hesoyam.battery.ui.usualRidge
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,12 +35,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 data class HistoryUiState(
     val loaded: Boolean = false,
     val sessions: List<ChargingSession> = emptyList(),
+    /** Power by charge level of each session; arrives after the list. */
+    val curves: Map<Long, List<RidgePoint>> = emptyMap(),
     val summary: HistoryAnalytics.Summary? = null,
     val insights: List<Insight> = emptyList(),
     val selected: Set<Long> = emptySet(),
@@ -43,10 +55,28 @@ data class HistoryUiState(
 class HistoryViewModel @Inject constructor(history: HistoryRepository, settings: SettingsRepository) : ViewModel() {
     private val selection = MutableStateFlow<Set<Long>?>(null)
 
-    val state: StateFlow<HistoryUiState> = combine(history.sessions(), selection, settings.settings) { sessions, sel, s ->
+    private val finished = ConcurrentHashMap<Long, List<RidgePoint>>()
+
+    /** Newest sessions first, in portions, so that the visible rows do not wait for the whole history. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val curves = history.sessions().transformLatest { all ->
+        val known = HashMap(finished.filterKeys { id -> all.any { it.id == id } })
+        emit(known.toMap())
+        all.filter { it.id !in known }.chunked(12).forEach { part ->
+            part.forEach { s ->
+                val curve = history.powerByLevel(s.id).ridge()
+                known[s.id] = curve
+                if (!s.isOngoing) finished[s.id] = curve
+            }
+            emit(known.toMap())
+        }
+    }
+
+    val state: StateFlow<HistoryUiState> = combine(history.sessions(), curves, selection, settings.settings) { sessions, curves, sel, s ->
         HistoryUiState(
             loaded = true,
             sessions = sessions,
+            curves = curves,
             summary = HistoryAnalytics.summarize(sessions),
             insights = InsightEngine.history(sessions, s.statsTempThresholdC),
             selected = sel ?: emptySet(),
@@ -71,7 +101,9 @@ data class SessionUiState(
     val loaded: Boolean = false,
     val session: ChargingSession? = null,
     val samples: List<BatterySample> = emptyList(),
-    val curve: List<PowerCurveAnalyzer.Bin> = emptyList(),
+    /** Power by charge level: in this session and usually. */
+    val curve: List<RidgePoint> = emptyList(),
+    val usual: List<RidgePoint> = emptyList(),
     val estimate: CapacityEstimate? = null,
     val chargers: List<ChargerProfile> = emptyList(),
     val tempThreshold: Double = 40.0,
@@ -83,13 +115,19 @@ class SessionDetailViewModel @Inject constructor(
     private val history: HistoryRepository,
     private val export: ExportService,
     settings: SettingsRepository,
+    analytics: AnalyticsRepository,
 ) : ViewModel() {
     private val id: Long = saved.get<Long>("id") ?: 0
 
     val state: StateFlow<SessionUiState> = combine(
-        history.session(id), history.samples(id), history.capacityEstimates(), history.chargers(), settings.settings,
-    ) { s, samples, estimates, chargers, st ->
-        SessionUiState(true, s, samples, PowerCurveAnalyzer.byLevel(samples), estimates.firstOrNull { it.sessionId == id }, chargers, st.statsTempThresholdC)
+        history.session(id), history.samples(id), history.capacityEstimates(), history.chargers(), combine(settings.settings, analytics.model) { st, m -> st to m },
+    ) { s, samples, estimates, chargers, (st, model) ->
+        SessionUiState(
+            loaded = true, session = s, samples = samples,
+            curve = PowerCurveAnalyzer.perLevel(samples).ridge(),
+            usual = model.levelCurve.usualRidge(),
+            estimate = estimates.firstOrNull { it.sessionId == id }, chargers = chargers, tempThreshold = st.statsTempThresholdC,
+        )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SessionUiState())
 
     fun delete(onDone: () -> Unit) = viewModelScope.launch { history.deleteSession(id); onDone() }

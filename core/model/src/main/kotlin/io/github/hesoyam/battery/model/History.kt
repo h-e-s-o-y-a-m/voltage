@@ -92,3 +92,6 @@ data class CapacityEstimate(
     /** 0..1, higher = more trustworthy (larger level delta, fewer gaps, moderate temperature). */
     val weight: Double,
 )
+
+/** Battery power at one charge level. */
+data class LevelPower(val level: Int, val powerW: Double)

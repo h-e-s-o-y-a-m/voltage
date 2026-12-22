@@ -1,6 +1,7 @@
 package io.github.hesoyam.battery.domain.analytics
 
 import io.github.hesoyam.battery.model.BatterySample
+import io.github.hesoyam.battery.model.LevelPower
 
 /**
  * Charging Power Analyzer: how battery-side power depends on charge level and temperature,
@@ -14,13 +15,24 @@ object PowerCurveAnalyzer {
     const val TEMP_BIN = 2.0
     const val MIN_SAMPLES_PER_BIN = 3
 
-    /** Power by charge level in 5 % bins. Only charging samples with positive power are used. */
-    fun byLevel(samples: List<BatterySample>): List<Bin> =
-        bin(samples.mapNotNull { s -> s.powerW?.takeIf { it > 0 }?.let { s.levelPercent.toDouble() to it } }, LEVEL_BIN.toDouble())
+    /** Power by charge level in 5 % bins within one session. Only samples with positive power are used. */
+    fun byLevel(samples: List<BatterySample>): List<Bin> = byLevelAcross(listOf(samples))
 
-    /** Power by battery temperature in 2 °C bins. */
-    fun byTemperature(samples: List<BatterySample>): List<Bin> =
-        bin(samples.mapNotNull { s -> val p = s.powerW?.takeIf { it > 0 }; val t = s.temperatureC; if (p != null && t != null) t to p else null }, TEMP_BIN)
+    /**
+     * Usual power by charge level over several sessions. Every session counts the same: a slow
+     * charge leaves many more samples than a fast one, and pooling them would call slow power usual.
+     */
+    fun byLevelAcross(sessions: List<List<BatterySample>>): List<Bin> =
+        bin(sessions.map { l -> l.mapNotNull { s -> s.powerW?.takeIf { it > 0 }?.let { s.levelPercent.toDouble() to it } } }, LEVEL_BIN.toDouble())
+
+    /** Power by battery temperature in 2 °C bins, every session counting the same. */
+    fun byTemperatureAcross(sessions: List<List<BatterySample>>): List<Bin> =
+        bin(sessions.map { l -> l.mapNotNull { s -> val p = s.powerW?.takeIf { it > 0 }; val t = s.temperatureC; if (p != null && t != null) t to p else null } }, TEMP_BIN)
+
+    /** Mean power at every charge level of one session, ascending. */
+    fun perLevel(samples: List<BatterySample>): List<LevelPower> =
+        samples.mapNotNull { s -> s.powerW?.takeIf { it > 0 }?.let { s.levelPercent to it } }
+            .groupBy({ it.first }, { it.second }).toSortedMap().map { (level, w) -> LevelPower(level, w.average()) }
 
     /** Typical (median) power at a level, used to detect slower-than-usual charging. */
     fun typicalAt(level: Int, curve: List<Bin>): Double? = curve.firstOrNull { level >= it.from && level < it.to }?.medianPowerW
@@ -52,12 +64,20 @@ object PowerCurveAnalyzer {
         return durations.filterValues { it.size >= 2 }.mapValues { (_, v) -> v.sorted()[v.size / 2] }
     }
 
-    private fun bin(points: List<Pair<Double, Double>>, width: Double): List<Bin> =
-        points.groupBy { kotlin.math.floor(it.first / width) }
-            .filterValues { it.size >= MIN_SAMPLES_PER_BIN }
-            .map { (k, v) ->
-                val powers = v.map { it.second }.sorted()
-                Bin(k * width, k * width + width, powers[powers.size / 2], powers[((powers.size - 1) * 0.9).toInt()], powers.size)
+    private fun bin(sessions: List<List<Pair<Double, Double>>>, width: Double): List<Bin> =
+        sessions
+            .flatMap { points -> points.groupBy({ kotlin.math.floor(it.first / width) }, { it.second }).filterValues { it.size >= MIN_SAMPLES_PER_BIN }.toList() }
+            .groupBy({ it.first }, { it.second })
+            .map { (k, perSession) ->
+                val weighted = perSession.flatMap { powers -> powers.map { it to 1.0 / powers.size } }.sortedBy { it.first }
+                Bin(k * width, k * width + width, quantile(weighted, 0.5), quantile(weighted, 0.9), weighted.size)
             }
             .sortedBy { it.from }
+
+    /** First value with more than [q] of the total weight at or below it. [sorted] holds value to weight. */
+    private fun quantile(sorted: List<Pair<Double, Double>>, q: Double): Double {
+        val limit = sorted.sumOf { it.second } * q + 1e-9
+        var sum = 0.0
+        return sorted.firstOrNull { (_, w) -> sum += w; sum > limit }?.first ?: sorted.last().first
+    }
 }

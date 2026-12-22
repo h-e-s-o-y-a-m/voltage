@@ -1,6 +1,7 @@
 # Widgets
 widget_updated	Updated %1$s	Обновлено в %1$s
-widget_power	Battery power	Мощность батареи
+widget_as_of	at %1$s	на %1$s
+widget_power	Power	Мощность
 widget_current	Current	Ток
 widget_temp	Temperature	Температура
 widget_chart_desc	Charge level over the last 3 hours	Уровень заряда за последние 3 часа

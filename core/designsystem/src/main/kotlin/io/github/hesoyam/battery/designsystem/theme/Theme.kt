@@ -1,11 +1,12 @@
 package io.github.hesoyam.battery.designsystem.theme
 
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -14,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
@@ -30,10 +32,10 @@ object AppTheme {
 }
 
 val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp),
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )
 
@@ -55,10 +57,10 @@ fun AppTheme(dark: Boolean = isSystemInDarkTheme(), reduceMotionOverride: Boolea
 
 /** Every role Material components read by default, so none of them falls back to the stock purple. */
 private fun Palette.toColorScheme(): ColorScheme = (if (isDark) darkColorScheme() else lightColorScheme()).copy(
-    primary = accent, onPrimary = onAccent, primaryContainer = accentDim, onPrimaryContainer = accent, inversePrimary = accentDim,
+    primary = accent, onPrimary = onAccent, primaryContainer = surface3, onPrimaryContainer = textPrimary, inversePrimary = accentDim,
     secondary = estimated, onSecondary = background, secondaryContainer = surface3, onSecondaryContainer = textPrimary,
     tertiary = normal, onTertiary = background, tertiaryContainer = surface3, onTertiaryContainer = textPrimary,
-    background = background, onBackground = textPrimary, surface = surface1, onSurface = textPrimary,
+    background = background, onBackground = textPrimary, surface = surface2, onSurface = textPrimary,
     surfaceVariant = surface2, onSurfaceVariant = textSecondary, surfaceTint = Color.Transparent,
     surfaceDim = background, surfaceBright = surface3,
     surfaceContainerLowest = background, surfaceContainerLow = surface1, surfaceContainer = surface1,

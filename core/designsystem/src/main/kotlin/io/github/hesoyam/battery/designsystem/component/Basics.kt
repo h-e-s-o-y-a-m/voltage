@@ -1,110 +1,146 @@
 package io.github.hesoyam.battery.designsystem.component
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
-import io.github.hesoyam.battery.designsystem.theme.Motion
 
-/** Spacing shared by all screens. Everything on a screen starts at [screen]; panel content at [panel] from its edge. */
+/** Spacing shared by all screens. */
 object Space {
     val screen = 16.dp
-    val panel = 18.dp
-    val item = 12.dp
+
+    /** Above every group. Groups have no background, so distance is what separates them. */
+    val gap = 30.dp
 }
 
-/** Base container. Flat surface, no shadow; hierarchy comes from tone and spacing. */
 @Composable
-fun Panel(
+fun Hairline(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(1.dp).background(AppTheme.palette.divider))
+}
+
+/** Title of a group. [sub] is a short remark in regular weight on the same line. */
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier, sub: String? = null) {
+    FlowRow(modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text, style = MaterialTheme.typography.titleSmall, color = AppTheme.palette.textPrimary, modifier = Modifier.semantics { heading() })
+        if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = AppTheme.palette.textSecondary, modifier = Modifier.align(Alignment.Bottom))
+    }
+}
+
+/** A group of related content: an optional title, then rows. */
+@Composable
+fun Section(
     modifier: Modifier = Modifier,
-    tone: Int = 1,
-    contentPadding: PaddingValues = PaddingValues(Space.panel),
-    onClick: (() -> Unit)? = null,
+    title: String? = null,
+    sub: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val p = AppTheme.palette
-    val bg = when (tone) {
-        0 -> Color.Transparent
-        2 -> p.surface2
-        3 -> p.surface3
-        else -> p.surface1
-    }
-    val shape = MaterialTheme.shapes.large
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(bg)
-            .then(if (tone == 0) Modifier.border(1.dp, p.outline, shape) else Modifier)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(contentPadding),
-    ) {
-        CompositionLocalProvider(LocalContentColor provides p.textPrimary) { content() }
-    }
-}
-
-/** Panel for full-width rows (switches, links): rows bring their own side padding so ripples reach the edges. */
-@Composable
-fun GroupPanel(modifier: Modifier = Modifier, title: String? = null, tone: Int = 1, content: @Composable ColumnScope.() -> Unit) {
-    Panel(modifier.fillMaxWidth(), tone = tone, contentPadding = PaddingValues(top = if (title != null) Space.panel else 6.dp, bottom = 6.dp)) {
-        if (title != null) SectionLabel(title, Modifier.padding(horizontal = Space.panel))
+    Column(modifier.fillMaxWidth().padding(top = Space.gap).padding(horizontal = Space.screen)) {
+        if (title != null) SectionLabel(title, sub = sub)
         content()
     }
 }
 
-/** Title of a panel or of a group of panels. */
+/**
+ * Table row: name on the left, value on the right, a hairline below. [detail] explains the name,
+ * [tag] marks a value that is not a direct reading.
+ */
 @Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
-    Row(modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.titleSmall, color = AppTheme.palette.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
-        trailing?.invoke()
+fun ValueRow(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    unit: String = "",
+    detail: String? = null,
+    tag: String? = null,
+    valueColor: Color = AppTheme.palette.textPrimary,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val p = AppTheme.palette
+    // A sentence squeezed beside the value would become a tall column; it goes below instead.
+    val long = detail != null && detail.length > 60
+    // With a large font a wordy or tagged value leaves no room for the name, so it takes the next line.
+    val stacked = LocalDensity.current.fontScale > 1.2f && (value.length > 9 || tag != null)
+    Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.bodyMedium, color = p.textPrimary)
+                if (detail != null && !long) Text(detail, style = MaterialTheme.typography.bodySmall, color = p.textSecondary, modifier = Modifier.padding(top = 2.dp))
+            }
+            if (stacked) return@Row
+            Spacer(Modifier.width(14.dp))
+            if (tag != null) {
+                TrustTag(tag)
+                Spacer(Modifier.width(8.dp))
+            }
+            Reading(value, unit, Modifier.widthIn(max = 230.dp), color = valueColor)
+            trailing?.invoke()
+        }
+        if (stacked) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Reading(value, unit, Modifier.weight(1f), color = valueColor)
+                if (tag != null) TrustTag(tag)
+                trailing?.invoke()
+            }
+        }
+        if (detail != null && long) Text(detail, style = MaterialTheme.typography.bodySmall, color = p.textSecondary, modifier = Modifier.padding(bottom = 10.dp))
+        Hairline()
     }
 }
 
-/** A metric with label above and value + unit below. Shows [missingText] when value is null. */
+/** Number with its unit on one baseline; words use a smaller size than numbers. */
+@Composable
+private fun Reading(value: String, unit: String, modifier: Modifier, color: Color) {
+    val numeric = value.length < 3 || (value.length <= 12 && value.any(Char::isDigit))
+    Row(modifier) {
+        Text(value, style = if (numeric) AppTheme.numbers.medium else AppTheme.numbers.small, color = color, textAlign = TextAlign.End, modifier = Modifier.weight(1f, fill = false).alignByBaseline())
+        if (unit.isNotEmpty()) Text("\u00A0$unit", style = AppTheme.numbers.unit, color = AppTheme.palette.textSecondary, maxLines = 1, modifier = Modifier.alignByBaseline())
+    }
+}
+
+/** A metric in a grid: value + unit above, label below. Shows [missingText] when value is null. */
 @Composable
 fun MetricCell(
     label: String,
@@ -113,183 +149,129 @@ fun MetricCell(
     modifier: Modifier = Modifier,
     valueColor: Color = AppTheme.palette.textPrimary,
     missingText: String,
-    footnote: String? = null,
-    footnoteColor: Color = AppTheme.palette.textTertiary,
 ) {
-    val p = AppTheme.palette
-    Column(modifier.padding(end = 8.dp).semantics(mergeDescendants = true) {}) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = p.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(2.dp))
+    val dim = AppTheme.palette.textSecondary
+    Column(modifier.padding(end = 8.dp, top = 9.dp, bottom = 9.dp).semantics(mergeDescendants = true) {}) {
         // Same height with and without a value, so cells in a row stay aligned while data arrives.
-        Box(Modifier.heightIn(min = 30.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.heightIn(min = 26.dp), contentAlignment = Alignment.BottomStart) {
             if (value != null) {
                 Row {
-                    Text(value, style = AppTheme.numbers.medium, color = valueColor, maxLines = 1, modifier = Modifier.alignByBaseline())
-                    if (unit.isNotEmpty()) {
-                        Spacer(Modifier.width(4.dp))
-                        Text(unit, style = AppTheme.numbers.unit, color = p.textTertiary, maxLines = 1, modifier = Modifier.alignByBaseline())
-                    }
+                    Text(value, style = AppTheme.numbers.medium, color = valueColor, maxLines = if (unit.isEmpty()) 2 else 1, modifier = Modifier.alignByBaseline())
+                    if (unit.isNotEmpty()) Text("\u00A0$unit", style = AppTheme.numbers.unit, color = dim, maxLines = 1, modifier = Modifier.alignByBaseline())
                 }
             } else {
-                Text(missingText, style = MaterialTheme.typography.bodyMedium, color = p.textTertiary)
+                Text(missingText, style = MaterialTheme.typography.bodySmall, color = dim)
             }
         }
-        if (footnote != null) {
-            Text(footnote, style = MaterialTheme.typography.bodySmall, color = footnoteColor, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        }
+        Text(label, style = MaterialTheme.typography.bodySmall, color = dim, modifier = Modifier.padding(top = 1.dp))
     }
 }
 
-/** Small colored dot + label that tells how trustworthy a value is. */
+/** Quiet label: the value next to it is an estimate or otherwise not a direct reading. */
 @Composable
-fun TrustTag(text: String, color: Color, modifier: Modifier = Modifier) {
-    Row(
-        modifier.clip(CircleShape).background(color.copy(alpha = 0.12f)).padding(horizontal = 9.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(6.dp).clip(CircleShape).background(color))
-        Spacer(Modifier.width(6.dp))
-        Text(text, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1)
-    }
+fun TrustTag(text: String, modifier: Modifier = Modifier, color: Color = LocalContentColor.current) {
+    Text(
+        text, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1,
+        modifier = modifier.background(color.copy(alpha = 0.16f), CircleShape).padding(horizontal = 9.dp, vertical = 2.dp),
+    )
 }
 
-private const val PULSES = 3
-
-/**
- * Status pill. When a live state begins its dot sends out a few rings and then rests: an endless
- * pulse would redraw the screen 60–120 times a second for as long as it is open.
- */
+/** The one button style of the app: a tonal pill, or one in the colour of the sun when [primary]. */
 @Composable
-fun StatusPill(text: String, color: Color, live: Boolean, modifier: Modifier = Modifier) {
-    val ring = remember { Animatable(1f) }
-    val reduce = AppTheme.reduceMotion
-    LaunchedEffect(text, live) {
-        ring.snapTo(1f)
-        if (live && !reduce) repeat(PULSES) {
-            ring.snapTo(0f)
-            ring.animateTo(1f, tween(900, easing = LinearEasing))
-        }
-    }
-    Row(
-        modifier.clip(CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Spacer(
-            Modifier.size(8.dp).drawBehind {
-                val t = ring.value
-                if (t < 1f) drawCircle(color, radius = size.minDimension / 2 * (1f + t * 1.4f), alpha = (1f - t) * 0.6f)
-                drawCircle(color)
-            },
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
-    }
-}
-
-@Composable
-fun IconBadge(icon: ImageVector, tint: Color, modifier: Modifier = Modifier) {
-    Box(modifier.size(40.dp).clip(CircleShape).background(tint.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-    }
-}
-
-/** Icon, title and text side by side: insights, hints, empty states. [footer] goes under the text. */
-@Composable
-fun InfoPanel(icon: ImageVector, title: String, body: String, modifier: Modifier = Modifier, tint: Color = AppTheme.palette.textSecondary, footer: (@Composable ColumnScope.() -> Unit)? = null) {
+fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, primary: Boolean = false, enabled: Boolean = true) {
     val p = AppTheme.palette
-    Panel(modifier.fillMaxWidth()) {
-        Row {
-            IconBadge(icon, tint)
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f).heightIn(min = 40.dp), verticalArrangement = Arrangement.Center) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = p.textPrimary)
-                if (body.isNotEmpty()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(body, style = MaterialTheme.typography.bodyMedium, color = p.textSecondary)
-                }
-                if (footer != null) {
-                    Spacer(Modifier.height(10.dp))
-                    footer()
-                }
-            }
+    val colors = if (primary) ButtonDefaults.buttonColors(p.accent, p.onAccent, p.surface2, p.textSecondary) else ButtonDefaults.buttonColors(p.surface3, p.textPrimary, p.surface2, p.textSecondary)
+    Button(onClick, modifier.heightIn(min = 48.dp), enabled, CircleShape, colors, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)) {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
         }
+        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
-/**
- * Explains a state instead of showing an empty screen: what is happening and how to get data.
- */
+/** Explains a state instead of showing an empty screen: what is happening and how to get data. */
 @Composable
-fun InfoState(
+fun Notice(
     icon: ImageVector,
     title: String,
     body: String,
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-    tint: Color = AppTheme.palette.textSecondary,
+    tint: Color = AppTheme.palette.textPrimary,
 ) {
-    val action: (@Composable ColumnScope.() -> Unit)? = if (actionLabel != null && onAction != null) {
-        {
-            FilledTonalButton(onClick = onAction) { Text(actionLabel) }
-        }
-    } else {
-        null
-    }
-    InfoPanel(icon, title, body, modifier, tint, action)
-}
-
-/** Single-choice chips (chart ranges, filters). Wraps instead of hiding options behind the edge. */
-@Composable
-fun <T> ChoiceChips(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
     val p = AppTheme.palette
-    FlowRow(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { option ->
-            val isSelected = option == selected
-            val bg by animateColorAsState(if (isSelected) p.accentDim else p.surface2, Motion.enter(Motion.SHORT), label = "chip")
-            Box(
-                Modifier
-                    .minimumInteractiveComponentSize()
-                    .clip(CircleShape)
-                    .background(bg)
-                    .selectable(isSelected, role = Role.RadioButton) { onSelect(option) }
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-            ) {
-                Text(label(option), style = MaterialTheme.typography.labelLarge, color = if (isSelected) p.accent else p.textSecondary)
+    Section(modifier) {
+        Row(Modifier.fillMaxWidth().background(p.surface2, MaterialTheme.shapes.large).padding(18.dp)) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = p.textPrimary)
+                if (body.isNotEmpty()) Text(body, style = MaterialTheme.typography.bodySmall, color = p.textSecondary, modifier = Modifier.padding(top = 3.dp))
+                if (actionLabel != null && onAction != null) AppButton(actionLabel, onAction, Modifier.padding(top = 12.dp))
             }
         }
     }
 }
 
-/** Label / value row for technical lists (Device information, Charging Lab). Values line up on the right. */
+/** Single choice in one strip. Options stack when their labels do not fit side by side. */
 @Composable
-fun KeyValueRow(label: String, value: String, modifier: Modifier = Modifier, detail: String? = null, valueColor: Color = AppTheme.palette.textPrimary, mono: Boolean = false) {
+fun <T> ChoiceStrip(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
     val p = AppTheme.palette
-    Row(modifier.fillMaxWidth().padding(vertical = 11.dp).semantics(mergeDescendants = true) {}) {
-        Column(Modifier.weight(1.25f).alignByBaseline()) {
-            // A line may break after an underscore, so raw property names never split inside a word.
-            Text(if (mono) label.replace("_", "_\u200B") else label, style = if (mono) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium, color = p.textSecondary)
-            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
+    val shape = MaterialTheme.shapes.large
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val slot = with(density) { (maxWidth / options.size - 10.dp).toPx() }
+        val fits = options.all { measurer.measure(label(it), style).size.width <= slot }
+
+        @Composable
+        fun option(o: T, m: Modifier) {
+            val on = o == selected
+            Box(
+                m.heightIn(min = 48.dp).clip(shape).background(if (on) p.accent else Color.Transparent).selectable(on, role = Role.RadioButton) { onSelect(o) }.padding(horizontal = 4.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(label(o), style = style, color = if (on) p.onAccent else p.textPrimary, textAlign = TextAlign.Center) }
         }
-        Spacer(Modifier.width(12.dp))
-        Text(value, style = if (mono) AppTheme.numbers.mono else AppTheme.numbers.small, color = valueColor, textAlign = TextAlign.End, modifier = Modifier.weight(1f).alignByBaseline())
+
+        val frame = Modifier.fillMaxWidth().background(p.surface2, shape).selectableGroup()
+        if (fits) {
+            Row(frame.height(IntrinsicSize.Min)) {
+                options.forEach { option(it, Modifier.weight(1f).fillMaxHeight()) }
+            }
+        } else {
+            Column(frame) {
+                options.forEach { option(it, Modifier.fillMaxWidth()) }
+            }
+        }
     }
 }
 
+/** Raw platform field. A long value moves to its own line, so property names are never broken. */
 @Composable
-fun Hairline(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(1.dp).background(AppTheme.palette.divider))
+fun RawRow(name: String, value: String, detail: String? = null) {
+    val p = AppTheme.palette
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        FlowRow(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(name, style = AppTheme.numbers.mono, color = p.textSecondary, modifier = Modifier.padding(end = 12.dp))
+            Text(value, style = AppTheme.numbers.mono, color = p.textPrimary)
+            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = p.textSecondary, modifier = Modifier.fillMaxWidth())
+        }
+        Hairline()
+    }
 }
 
-/** Names the lines of a chart with more than one series. */
+/** Names the ridges of a landscape or the lines of a chart. */
 @Composable
 fun ChartLegend(entries: List<Pair<String, Color>>, modifier: Modifier = Modifier) {
-    FlowRow(modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    FlowRow(modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         entries.forEach { (name, color) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(width = 12.dp, height = 3.dp).clip(CircleShape).background(color))
-                Spacer(Modifier.width(6.dp))
-                Text(name, style = MaterialTheme.typography.labelMedium, color = AppTheme.palette.textSecondary)
+                Box(Modifier.size(10.dp).background(color, CircleShape))
+                Spacer(Modifier.width(8.dp))
+                Text(name, style = MaterialTheme.typography.bodySmall, color = AppTheme.palette.textSecondary)
             }
         }
     }

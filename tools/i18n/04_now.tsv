@@ -1,7 +1,5 @@
 # Now
-now_into_battery	into the battery	в батарею
 now_from_battery	from the battery	из батареи
-now_battery_power	Battery power	Мощность батареи
 now_power_unavailable_title	Power can’t be calculated on this phone	На этом телефоне мощность не рассчитать
 now_power_unavailable_body	The phone does not report battery current, so watts are not shown instead of being guessed. Level, voltage and temperature still work.	Телефон не сообщает ток батареи, поэтому ватты не показываются, а не угадываются. Уровень, напряжение и температура работают.
 now_voltage	Battery voltage	Напряжение батареи
@@ -29,7 +27,6 @@ now_recording_blocked_title	Recording couldn’t start in the background	Зап�
 now_recording_blocked_body	Android didn’t allow the recorder to start when the charger was connected. Allow the app to run in the background, or open the app after plugging in.	Android не разрешил запустить запись при подключении зарядного. Разрешите приложению работать в фоне или откройте его после подключения.
 now_allow_background	Allow background work	Разрешить работу в фоне
 now_last_session	Last charge	Последняя зарядка
-now_last_session_line	%1$d%% → %2$d%% in %3$s	%1$d%% → %2$d%% за %3$s
 now_insights	What’s happening	Что происходит
 now_session_peak	Peak	Пик
 now_session_duration	Duration	Длительность

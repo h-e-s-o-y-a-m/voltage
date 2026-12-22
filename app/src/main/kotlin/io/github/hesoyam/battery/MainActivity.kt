@@ -3,13 +3,13 @@ package io.github.hesoyam.battery
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,6 +19,7 @@ import io.github.hesoyam.battery.data.settings.SettingsRepository
 import io.github.hesoyam.battery.data.settings.ThemeMode
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
 import io.github.hesoyam.battery.ui.AppRoot
+import io.github.hesoyam.battery.ui.Fmt
 import javax.inject.Inject
 
 @AndroidEntryPoint

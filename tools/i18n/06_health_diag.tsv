@@ -12,11 +12,10 @@ rel_medium	Medium	Средняя
 rel_high	High	Высокая
 health_estimates_count	Based on %1$d qualifying sessions, spread ±%2$s%%	По %1$d подходящим сессиям, разброс ±%2$s%%
 health_collecting_title	Capacity estimate is being learned	Оценка ёмкости ещё набирается
-health_collecting_body	%1$d of %2$d qualifying sessions so far. A session qualifies when it is recorded in detail, gains at least 20%%, has no long gaps and its average temperature is between 10 and 45 °C. A charge from about 20%% to 80%% or more works best.	Подходящих сессий: %1$d из %2$d. Сессия подходит, если записана подробно, прибавила не меньше 20%%, без длинных пропусков и со средней температурой 10–45 °C. Лучше всего — зарядка примерно с 20%% до 80%% и выше.
+health_collecting_body	A session qualifies when it is recorded in detail, gains at least 20%%, has no long gaps and its average temperature is between 10 and 45 °C. A charge from about 20%% to 80%% or more works best.	Сессия подходит, если записана подробно, прибавила не меньше 20%%, без длинных пропусков и со средней температурой 10–45 °C. Лучше всего — зарядка примерно с 20%% до 80%% и выше.
 health_recording_needed	Detailed recording is off, so no new estimates are collected.	Подробная запись выключена, поэтому новые оценки не собираются.
 health_method	How it’s calculated	Как считается
 health_method_body	Charge that went into the battery (from the fuel-gauge counter or the integrated current) divided by the level gained. The median of recent sessions is used. Android has no universal API for real remaining capacity, so this is an estimate, not a measurement.	Заряд, ушедший в батарею (по счётчику контроллера или по интегралу тока), делится на прибавку уровня. Берётся медиана последних сессий. В Android нет универсального API для реальной остаточной ёмкости, поэтому это оценка, а не измерение.
-health_design_source	Source: %1$s	Источник: %1$s
 health_design_missing	The phone doesn’t declare its design capacity. Enter it in Settings to see health in percent.	Телефон не сообщает заводскую ёмкость. Укажите её в настройках, чтобы видеть состояние в процентах.
 health_design_set	Set design capacity	Указать заводскую ёмкость
 health_history	Capacity over time	Ёмкость во времени

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import io.github.hesoyam.battery.model.LevelPower
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -62,11 +63,12 @@ interface SampleDao {
     @Query("SELECT * FROM samples WHERE sessionId = :sessionId ORDER BY timestamp")
     fun observeForSession(sessionId: Long): Flow<List<SampleEntity>>
 
+    /** Outline of a session, computed in the database: a list of sessions needs no raw samples. */
+    @Query("SELECT level, AVG(powerW) AS powerW FROM samples WHERE sessionId = :sessionId AND powerW > 0 GROUP BY level ORDER BY level")
+    suspend fun powerByLevel(sessionId: Long): List<LevelPower>
+
     @Query("SELECT * FROM samples WHERE timestamp >= :from ORDER BY timestamp")
     suspend fun since(from: Long): List<SampleEntity>
-
-    @Query("SELECT * FROM samples WHERE sessionId IS NOT NULL AND powerW > 0 ORDER BY timestamp DESC LIMIT :limit")
-    suspend fun recentChargingSamples(limit: Int): List<SampleEntity>
 
     @Query("SELECT * FROM samples ORDER BY timestamp")
     suspend fun all(): List<SampleEntity>

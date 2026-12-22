@@ -1,5 +1,6 @@
 package io.github.hesoyam.battery.feature.now
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -10,6 +11,8 @@ import io.github.hesoyam.battery.data.recording.SessionRecorder
 import io.github.hesoyam.battery.data.repository.HistoryRepository
 import io.github.hesoyam.battery.data.settings.AppSettings
 import io.github.hesoyam.battery.data.settings.SettingsRepository
+import io.github.hesoyam.battery.designsystem.chart.RidgePoint
+import io.github.hesoyam.battery.domain.analytics.PowerCurveAnalyzer
 import io.github.hesoyam.battery.model.BatterySample
 import io.github.hesoyam.battery.model.ChargingSession
 import io.github.hesoyam.battery.model.DeviceCapabilities
@@ -18,12 +21,21 @@ import io.github.hesoyam.battery.monitor.LiveAnalysis
 import io.github.hesoyam.battery.monitor.LiveResult
 import io.github.hesoyam.battery.monitor.LiveTelemetry
 import io.github.hesoyam.battery.service.SessionRecorderService
+import io.github.hesoyam.battery.ui.ridge
+import io.github.hesoyam.battery.ui.usualRidge
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -32,9 +44,13 @@ data class NowUiState(
     val reading: BatteryReading? = null,
     val result: LiveResult? = null,
     val recent: List<BatterySample> = emptyList(),
-    val gaugeMaxW: Double = 15.0,
+    /** Usual power by charge level, from history. */
+    val usual: List<RidgePoint> = emptyList(),
+    /** The same for the charge in progress. */
+    val current: List<RidgePoint> = emptyList(),
     val openSession: ChargingSession? = null,
     val lastSession: ChargingSession? = null,
+    val lastCurve: List<RidgePoint> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val capabilities: DeviceCapabilities? = null,
 )
@@ -49,7 +65,15 @@ class NowViewModel @Inject constructor(
     private val recorder: SessionRecorder,
 ) : ViewModel() {
 
-    private val sessions = combine(history.sessions(), history.openSession()) { all, open -> all to open }
+    /** Stored samples of the open session: the ridge covers it from the start, not only since the app was opened. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val stored = history.openSession().map { it?.id }.distinctUntilChanged().flatMapLatest { id -> if (id == null) flowOf(emptyList()) else history.samples(id) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val last = history.sessions().map { all -> all.firstOrNull { !it.isOngoing } }.distinctUntilChanged()
+        .mapLatest { s -> s to (s?.let { history.powerByLevel(it.id).ridge() } ?: emptyList()) }
+
+    private val sessions = combine(history.openSession(), stored, last) { open, samples, last -> Triple(open, samples, last) }
 
     val state: StateFlow<NowUiState> = combine(
         telemetry.latest,
@@ -57,20 +81,21 @@ class NowViewModel @Inject constructor(
         sessions,
         combine(analytics.model, analytics.health, analytics.designCapacity) { m, h, d -> Triple(m, h, d) },
         combine(settings.settings, capabilities.capabilities) { s, c -> s to c },
-    ) { reading, recent, (all, open), (model, health, design), (s, caps) ->
+    ) { reading, recent, (open, stored, last), (model, health, design), (s, caps) ->
         val result = reading?.let {
             LiveAnalysis.analyze(it.snapshot, recent, open?.startTime, model, health, design?.mah, open?.chargerProfileId != null)
         }
-        val historicMax = all.mapNotNull { it.stats.maxPowerW }.maxOrNull() ?: 0.0
-        val livePeak = recent.mapNotNull { it.powerW }.maxOrNull() ?: 0.0
+        val charge = if (reading?.snapshot?.isPlugged == true) stored + recent.filter { it.timestamp > (stored.lastOrNull()?.timestamp ?: ((open?.startTime ?: 0) - 1)) && it.powerSource.isPlugged } else emptyList()
         NowUiState(
             loading = reading == null,
             reading = reading,
             result = result,
             recent = recent,
-            gaugeMaxW = gaugeScale(maxOf(historicMax, livePeak)),
+            usual = model.levelCurve.usualRidge(),
+            current = PowerCurveAnalyzer.perLevel(charge).ridge(),
             openSession = open,
-            lastSession = all.firstOrNull { !it.isOngoing },
+            lastSession = last.first,
+            lastCurve = last.second,
             settings = s,
             capabilities = caps,
         )
@@ -109,7 +134,7 @@ class NowViewModel @Inject constructor(
     companion object {
         private const val OWNER = "now-screen"
 
-        /** Gauge full-scale: next "nice" value above the highest power seen on this device (min 10 W). */
+        /** Top of the power chart: next "nice" value above the highest power shown (min 10 W). */
         fun gaugeScale(maxSeen: Double): Double {
             val steps = listOf(10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 65.0, 80.0, 100.0, 120.0, 150.0, 200.0, 240.0)
             return steps.firstOrNull { it >= maxSeen * 1.05 } ?: steps.last()

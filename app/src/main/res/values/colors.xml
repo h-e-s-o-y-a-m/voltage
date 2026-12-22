@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#F4F5F2</color>
-    <!-- Sampled from the icon artwork so the adaptive mask edge blends in. -->
-    <color name="launcher_bg">#03060E</color>
+    <color name="bg">#FAF7FC</color>
+    <color name="launcher_bg">#110B38</color>
 </resources>

@@ -115,7 +115,8 @@
     <string name="ins_need_history_title">Для выводов нужно больше истории</string>
     <string name="ins_need_history_body">Записано %1$s из %2$s подробных сессий. После этого появятся сравнения.</string>
     <string name="widget_updated">Обновлено в %1$s</string>
-    <string name="widget_power">Мощность батареи</string>
+    <string name="widget_as_of">на %1$s</string>
+    <string name="widget_power">Мощность</string>
     <string name="widget_current">Ток</string>
     <string name="widget_temp">Температура</string>
     <string name="widget_chart_desc">Уровень заряда за последние 3 часа</string>
@@ -126,9 +127,7 @@
     <string name="widget_compact_desc">Уровень заряда и статус</string>
     <string name="widget_medium_desc">Уровень, мощность батареи, температура</string>
     <string name="widget_large_desc">Основные показатели и график уровня за 3 часа</string>
-    <string name="now_into_battery">в батарею</string>
     <string name="now_from_battery">из батареи</string>
-    <string name="now_battery_power">Мощность батареи</string>
     <string name="now_power_unavailable_title">На этом телефоне мощность не рассчитать</string>
     <string name="now_power_unavailable_body">Телефон не сообщает ток батареи, поэтому ватты не показываются, а не угадываются. Уровень, напряжение и температура работают.</string>
     <string name="now_voltage">Напряжение батареи</string>
@@ -156,7 +155,6 @@
     <string name="now_recording_blocked_body">Android не разрешил запустить запись при подключении зарядного. Разрешите приложению работать в фоне или откройте его после подключения.</string>
     <string name="now_allow_background">Разрешить работу в фоне</string>
     <string name="now_last_session">Последняя зарядка</string>
-    <string name="now_last_session_line">%1$d%% → %2$d%% за %3$s</string>
     <string name="now_insights">Что происходит</string>
     <string name="now_session_peak">Пик</string>
     <string name="now_session_duration">Длительность</string>
@@ -184,7 +182,6 @@
     <string name="live_avg">Среднее</string>
     <string name="live_min">Мин</string>
     <string name="live_duration">Длительность</string>
-    <string name="live_eta" formatted="false">До 100%</string>
     <string name="live_keep_screen_on">Не гасить экран</string>
     <string name="live_waiting_title">Ждём данные</string>
     <string name="live_waiting_body">Графики заполняются по мере поступления данных — примерно раз в секунду.</string>
@@ -233,8 +230,6 @@
     <string name="session_time_full" formatted="false">Время на 100%</string>
     <string name="session_time_hot">Время выше %1$s °C</string>
     <string name="session_source">Подключение</string>
-    <string name="session_power_chart">Мощность и температура</string>
-    <string name="session_level_chart">Уровень заряда</string>
     <string name="session_curve">Мощность по уровню заряда</string>
     <string name="session_basic_note">Записано без подробных замеров: только начало, конец и редкие снимки. Включите подробную запись, чтобы видеть графики.</string>
     <string name="session_gap_note">В записи был пропуск %1$s; итоги за этот период отсутствуют.</string>
@@ -265,11 +260,10 @@
     <string name="rel_high">Высокая</string>
     <string name="health_estimates_count">По %1$d подходящим сессиям, разброс ±%2$s%%</string>
     <string name="health_collecting_title">Оценка ёмкости ещё набирается</string>
-    <string name="health_collecting_body">Подходящих сессий: %1$d из %2$d. Сессия подходит, если записана подробно, прибавила не меньше 20%%, без длинных пропусков и со средней температурой 10–45 °C. Лучше всего — зарядка примерно с 20%% до 80%% и выше.</string>
+    <string name="health_collecting_body" formatted="false">Сессия подходит, если записана подробно, прибавила не меньше 20%, без длинных пропусков и со средней температурой 10–45 °C. Лучше всего — зарядка примерно с 20% до 80% и выше.</string>
     <string name="health_recording_needed">Подробная запись выключена, поэтому новые оценки не собираются.</string>
     <string name="health_method">Как считается</string>
     <string name="health_method_body">Заряд, ушедший в батарею (по счётчику контроллера или по интегралу тока), делится на прибавку уровня. Берётся медиана последних сессий. В Android нет универсального API для реальной остаточной ёмкости, поэтому это оценка, а не измерение.</string>
-    <string name="health_design_source">Источник: %1$s</string>
     <string name="health_design_missing">Телефон не сообщает заводскую ёмкость. Укажите её в настройках, чтобы видеть состояние в процентах.</string>
     <string name="health_design_set">Указать заводскую ёмкость</string>
     <string name="health_history">Ёмкость во времени</string>
@@ -501,4 +495,24 @@
     <string name="onb_recording_body">Во время зарядки видно уведомление; без зарядки работает только короткий замер раз в 30 минут. Это можно поменять в настройках.</string>
     <string name="onb_enable">Включить подробную запись</string>
     <string name="onb_skip">Не сейчас</string>
+    <string name="ridge_title">Мощность батареи по уровню заряда</string>
+    <string name="ridge_title_empty">Истории мощности пока нет</string>
+    <string name="ridge_this">Эта зарядка</string>
+    <string name="ridge_usual">Обычно, по вашей истории</string>
+    <string name="ridge_usual_charging">Обычно на зарядке, по вашей истории</string>
+    <string name="ridge_no_history">Второй хребет с обычной мощностью появится после подробной записи зарядок.</string>
+    <string name="ridge_desc_part">%1$d–%2$d%%: %3$s %4$s</string>
+    <string name="history_scale_hint" formatted="false">По горизонтали — уровень заряда от 0 до 100%, высота — мощность.</string>
+    <string name="health_new_battery">Новая батарея, %1$s %2$s</string>
+    <string name="session_by_time">По времени</string>
+    <string name="session_by_time_sub">крупно — максимум</string>
+    <string name="history_show_all">Показать все: %1$d</string>
+    <string name="history_tag_rate">%1$s, %2$s %3$s</string>
+    <string name="health_reliability_line">Надёжность: %1$s</string>
+    <string name="health_collecting_of">из %1$d</string>
+    <string name="health_collecting_sessions">Подходящих сессий</string>
+    <string name="diag_checks">Проверки</string>
+    <string name="diag_note_estimated">— рассчитано приложением по системным данным.</string>
+    <string name="diag_note_possible">— вероятное объяснение, не доказано.</string>
+    <string name="diag_note_plain">Без отметки — значение напрямую от системы.</string>
 </resources>

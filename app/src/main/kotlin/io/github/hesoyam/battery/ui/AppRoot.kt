@@ -14,12 +14,15 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -40,6 +43,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -137,7 +141,7 @@ private fun MainNavigation() {
 private fun BottomBar(route: String?, modifier: Modifier, onSelect: (String) -> Unit) {
     val p = AppTheme.palette
     val haptics = LocalHapticFeedback.current
-    NavigationBar(modifier, containerColor = p.surface1, tonalElevation = 0.dp) {
+    NavigationBar(modifier, containerColor = p.background, tonalElevation = 0.dp) {
         tabs.forEach { tab ->
             NavigationBarItem(
                 selected = route == tab.route,
@@ -148,10 +152,16 @@ private fun BottomBar(route: String?, modifier: Modifier, onSelect: (String) -> 
                     }
                 },
                 icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(stringResource(tab.label), maxLines = 1) },
+                label = {
+                    // Four tabs leave about 85 dp per name, so a long one shrinks instead of being cut.
+                    Text(
+                        stringResource(tab.label), maxLines = 1, softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize, stepSize = 0.25.sp),
+                    )
+                },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = p.accent, indicatorColor = p.accentDim,
-                    selectedTextColor = p.textPrimary, unselectedIconColor = p.textTertiary, unselectedTextColor = p.textTertiary,
+                    selectedIconColor = p.accent, indicatorColor = p.surface3,
+                    selectedTextColor = p.accent, unselectedIconColor = p.textTertiary, unselectedTextColor = p.textTertiary,
                 ),
             )
         }

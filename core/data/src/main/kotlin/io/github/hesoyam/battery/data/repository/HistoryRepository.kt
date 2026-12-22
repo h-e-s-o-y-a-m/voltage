@@ -8,10 +8,11 @@ import io.github.hesoyam.battery.model.BatterySample
 import io.github.hesoyam.battery.model.CapacityEstimate
 import io.github.hesoyam.battery.model.ChargerProfile
 import io.github.hesoyam.battery.model.ChargingSession
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import io.github.hesoyam.battery.model.LevelPower
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Read access and user edits for the stored history. */
 @Singleton
@@ -29,10 +30,9 @@ class HistoryRepository @Inject constructor(private val db: AppDatabase) {
 
     suspend fun samplesOnce(sessionId: Long): List<BatterySample> = db.samples().forSession(sessionId).map { it.toModel() }
 
-    suspend fun samplesSince(from: Long): List<BatterySample> = db.samples().since(from).map { it.toModel() }
+    suspend fun powerByLevel(sessionId: Long): List<LevelPower> = db.samples().powerByLevel(sessionId)
 
-    /** Recent charging samples for the power-by-level / temperature analysis. */
-    suspend fun recentChargingSamples(limit: Int = 20_000): List<BatterySample> = db.samples().recentChargingSamples(limit).map { it.toModel() }
+    suspend fun samplesSince(from: Long): List<BatterySample> = db.samples().since(from).map { it.toModel() }
 
     fun capacityEstimates(): Flow<List<CapacityEstimate>> = db.capacity().observeAll().map { l -> l.map { it.toModel() } }
 

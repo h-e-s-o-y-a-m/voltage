@@ -7,18 +7,26 @@ import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.NotificationsPaused
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -33,15 +41,16 @@ import io.github.hesoyam.battery.R
 import io.github.hesoyam.battery.data.capabilities.CapabilityRepository
 import io.github.hesoyam.battery.data.oem.OemAdapter
 import io.github.hesoyam.battery.data.settings.SettingsRepository
-import io.github.hesoyam.battery.designsystem.component.Panel
-import io.github.hesoyam.battery.designsystem.component.SectionLabel
-import io.github.hesoyam.battery.designsystem.component.TrustTag
+import io.github.hesoyam.battery.designsystem.component.AppButton
+import io.github.hesoyam.battery.designsystem.component.Notice
+import io.github.hesoyam.battery.designsystem.component.Section
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
+import io.github.hesoyam.battery.ui.NoteItem
 import io.github.hesoyam.battery.ui.ScreenList
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 @HiltViewModel
 class BackgroundHelpViewModel @Inject constructor(capabilities: CapabilityRepository, settings: SettingsRepository) : ViewModel() {
@@ -60,40 +69,31 @@ fun BackgroundHelpScreen(onBack: () -> Unit, vm: BackgroundHelpViewModel = hiltV
         onPauseOrDispose { }
     }
     ScreenList(title = stringResource(R.string.bg_title), onBack = onBack) {
-        item(key = "intro") { Text(stringResource(R.string.bg_intro), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary) }
+        item(key = "intro") { NoteItem(stringResource(R.string.bg_intro)) }
         if (blocked) {
-            item(key = "blocked") {
-                Panel(Modifier.fillMaxWidth(), tone = 2) { Text(stringResource(R.string.bg_blocked), style = MaterialTheme.typography.bodyMedium, color = p.warm) }
-            }
+            item(key = "blocked") { Notice(Icons.Rounded.NotificationsPaused, stringResource(R.string.now_recording_blocked_title), stringResource(R.string.bg_blocked), tint = p.warm) }
         }
         item(key = "opt") {
-            Panel(Modifier.fillMaxWidth()) {
-                SectionLabel(stringResource(R.string.bg_optimization))
-                TrustTag(
-                    stringResource(if (ignoring) R.string.bg_optimization_off else R.string.bg_optimization_on),
-                    if (ignoring) p.normal else p.warm,
-                )
-                if (!ignoring) {
-                    Spacer(Modifier.height(10.dp))
-                    FilledTonalButton(onClick = { requestIgnoreOptimizations(context) }) { Text(stringResource(R.string.bg_optimization_request)) }
+            Section(title = stringResource(R.string.bg_optimization)) {
+                Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (ignoring) Icons.Rounded.CheckCircle else Icons.Rounded.Warning, null, Modifier.size(22.dp), tint = if (ignoring) p.normal else p.warm)
+                    Spacer(Modifier.width(12.dp))
+                    Text(stringResource(if (ignoring) R.string.bg_optimization_off else R.string.bg_optimization_on), style = MaterialTheme.typography.titleMedium)
                 }
+                if (!ignoring) AppButton(stringResource(R.string.bg_optimization_request), { requestIgnoreOptimizations(context) }, primary = true)
             }
         }
         item(key = "vendor") {
             val intents = vm.adapter.backgroundSettingsIntents()
-            Panel(Modifier.fillMaxWidth()) {
-                SectionLabel(stringResource(R.string.bg_vendor))
-                if (intents.isEmpty() && !vm.adapter.aggressiveBackgroundLimits) {
-                    Text(stringResource(R.string.bg_vendor_none), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary)
-                } else {
-                    Text(stringResource(R.string.bg_vendor_body, vm.adapter.vendor), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary)
-                    if (intents.isNotEmpty()) {
-                        Spacer(Modifier.height(10.dp))
-                        FilledTonalButton(onClick = { openFirst(context, intents) }) { Text(stringResource(R.string.bg_vendor_open)) }
-                    }
+            Section(title = stringResource(R.string.bg_vendor)) {
+                Text(
+                    if (intents.isEmpty() && !vm.adapter.aggressiveBackgroundLimits) stringResource(R.string.bg_vendor_none) else stringResource(R.string.bg_vendor_body, vm.adapter.vendor),
+                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 12.dp),
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (intents.isNotEmpty()) AppButton(stringResource(R.string.bg_vendor_open), { openFirst(context, intents) })
+                    AppButton(stringResource(R.string.bg_app_details), { openAppDetails(context) })
                 }
-                Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = { openAppDetails(context) }) { Text(stringResource(R.string.bg_app_details)) }
             }
         }
     }

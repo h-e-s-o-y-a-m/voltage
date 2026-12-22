@@ -1,0 +1,20 @@
+ridge_title	Battery power by charge level	Мощность батареи по уровню заряда
+ridge_title_empty	No power history yet	Истории мощности пока нет
+ridge_this	This charge	Эта зарядка
+ridge_usual	Usual, from your history	Обычно, по вашей истории
+ridge_usual_charging	Usual while charging, from your history	Обычно на зарядке, по вашей истории
+ridge_no_history	A second ridge with your usual power appears once charging sessions have been recorded in detail.	Второй хребет с обычной мощностью появится после подробной записи зарядок.
+ridge_desc_part	%1$d–%2$d%%: %3$s %4$s	%1$d–%2$d%%: %3$s %4$s
+history_scale_hint	The horizontal position is the charge level from 0 to 100%, the height is power.	По горизонтали — уровень заряда от 0 до 100%, высота — мощность.
+health_new_battery	New battery, %1$s %2$s	Новая батарея, %1$s %2$s
+session_by_time	Over time	По времени
+session_by_time_sub	large figure: maximum	крупно — максимум
+history_show_all	Show all: %1$d	Показать все: %1$d
+history_tag_rate	%1$s, %2$s %3$s	%1$s, %2$s %3$s
+health_reliability_line	Reliability: %1$s	Надёжность: %1$s
+health_collecting_of	of %1$d	из %1$d
+health_collecting_sessions	Suitable sessions	Подходящих сессий
+diag_checks	Checks	Проверки
+diag_note_estimated	— calculated by the app from system data.	— рассчитано приложением по системным данным.
+diag_note_possible	— a likely explanation, not proven.	— вероятное объяснение, не доказано.
+diag_note_plain	No mark: the value comes straight from the system.	Без отметки — значение напрямую от системы.

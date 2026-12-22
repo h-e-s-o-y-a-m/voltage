@@ -2,6 +2,7 @@ package io.github.hesoyam.battery.feature.settings
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -44,22 +45,22 @@ import io.github.hesoyam.battery.BuildConfig
 import io.github.hesoyam.battery.R
 import io.github.hesoyam.battery.data.settings.SignOverride
 import io.github.hesoyam.battery.data.settings.ThemeMode
-import io.github.hesoyam.battery.designsystem.component.ChoiceChips
-import io.github.hesoyam.battery.designsystem.component.GroupPanel
+import io.github.hesoyam.battery.designsystem.component.AppButton
+import io.github.hesoyam.battery.designsystem.component.ChoiceStrip
 import io.github.hesoyam.battery.designsystem.component.Hairline
-import io.github.hesoyam.battery.designsystem.component.KeyValueRow
-import io.github.hesoyam.battery.designsystem.component.Panel
-import io.github.hesoyam.battery.designsystem.component.SectionLabel
-import io.github.hesoyam.battery.designsystem.component.Space
+import io.github.hesoyam.battery.designsystem.component.Section
+import io.github.hesoyam.battery.designsystem.component.ValueRow
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
 import io.github.hesoyam.battery.ui.Fmt
 import io.github.hesoyam.battery.ui.NavRow
 import io.github.hesoyam.battery.ui.Note
 import io.github.hesoyam.battery.ui.ScreenList
 import io.github.hesoyam.battery.ui.SwitchRow
+import io.github.hesoyam.battery.ui.label
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onOpenBackgroundHelp: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
@@ -85,42 +86,37 @@ fun SettingsScreen(onBack: () -> Unit, onOpenBackgroundHelp: () -> Unit, vm: Set
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { pendingRestore = it }
     var confirmDelete by remember { mutableStateOf(false) }
 
-    val inset = Modifier.padding(horizontal = Space.panel)
     Box(Modifier.fillMaxSize()) {
         ScreenList(title = stringResource(R.string.set_title), onBack = onBack) {
             if (s == null) return@ScreenList
             item(key = "recording") {
-                GroupPanel(title = stringResource(R.string.set_recording)) {
+                Section(title = stringResource(R.string.set_recording)) {
                     SwitchRow(stringResource(R.string.set_detailed), stringResource(R.string.set_detailed_body), s.detailedRecording, vm::setDetailedRecording)
-                    Hairline(inset)
                     SwitchRow(stringResource(R.string.set_snapshots), stringResource(R.string.set_snapshots_body), s.backgroundSnapshots, vm::setSnapshots)
-                    Hairline(inset)
                     NavRow(stringResource(R.string.set_background_help), onOpenBackgroundHelp, body = stringResource(R.string.set_background_help_body))
                 }
             }
             item(key = "notifications") {
-                GroupPanel(title = stringResource(R.string.set_notifications)) {
+                Section(title = stringResource(R.string.set_notifications)) {
                     if (!notificationsAllowed && Build.VERSION.SDK_INT >= 33) {
-                        Text(stringResource(R.string.set_notif_permission), inset, style = MaterialTheme.typography.bodyMedium, color = p.warm)
-                        FilledTonalButton(modifier = inset, onClick = { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Text(stringResource(R.string.set_notif_allow)) }
-                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.set_notif_permission), Modifier.padding(vertical = 12.dp), style = MaterialTheme.typography.titleMedium)
+                        AppButton(stringResource(R.string.set_notif_allow), { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }, Modifier.padding(bottom = 12.dp), primary = true)
+                        Hairline()
                     }
                     if (!s.detailedRecording) {
-                        Note(stringResource(R.string.set_alerts_need_recording), inset.padding(bottom = 6.dp))
+                        Note(stringResource(R.string.set_alerts_need_recording), Modifier.padding(vertical = 10.dp))
                     }
                     SwitchRow(stringResource(R.string.set_live_notif), stringResource(R.string.set_live_notif_body), s.liveNotification, { v -> vm.update { it.copy(liveNotification = v) } })
-                    Hairline(inset)
                     SwitchRow(stringResource(R.string.set_alert_80), null, s.alert80, { v -> vm.update { it.copy(alert80 = v) } })
                     SwitchRow(stringResource(R.string.set_alert_90), null, s.alert90, { v -> vm.update { it.copy(alert90 = v) } })
                     SwitchRow(stringResource(R.string.set_alert_100), null, s.alert100, { v -> vm.update { it.copy(alert100 = v) } })
                     SwitchRow(stringResource(R.string.set_alert_complete), null, s.chargeCompleteAlert, { v -> vm.update { it.copy(chargeCompleteAlert = v) } })
-                    Hairline(inset)
                     SwitchRow(stringResource(R.string.set_alert_overheat), null, s.overheatAlert, { v -> vm.update { it.copy(overheatAlert = v) } })
                     if (s.overheatAlert) {
                         var t by remember(s.overheatThresholdC) { mutableStateOf(s.overheatThresholdC.toFloat()) }
-                        KeyValueRow(stringResource(R.string.set_overheat_threshold), "${Fmt.temp(t.toDouble())} ${Fmt.u.c}", inset)
+                        ValueRow(stringResource(R.string.set_overheat_threshold), Fmt.temp(t.toDouble()), unit = Fmt.u.c)
                         Slider(
-                            modifier = inset.padding(bottom = 10.dp),
+                            modifier = Modifier.padding(bottom = 10.dp),
                             value = t, onValueChange = { t = it }, valueRange = 35f..50f, steps = 14,
                             onValueChangeFinished = { vm.update { it.copy(overheatThresholdC = t.toDouble()) } },
                         )
@@ -128,7 +124,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenBackgroundHelp: () -> Unit, vm: Set
                 }
             }
             item(key = "appearance") {
-                GroupPanel(title = stringResource(R.string.set_appearance)) {
+                Section(title = stringResource(R.string.set_appearance)) {
                     val themeLabels = ThemeMode.entries.associateWith { stringResource0(it) }
                     ChoiceRow(
                         title = stringResource(R.string.set_theme),
@@ -136,16 +132,13 @@ fun SettingsScreen(onBack: () -> Unit, onOpenBackgroundHelp: () -> Unit, vm: Set
                         label = { themeLabels.getValue(it) },
                         onSelect = { m -> vm.update { it.copy(theme = m) } },
                     )
-                    Hairline(inset)
                     SwitchRow(stringResource(R.string.set_keep_screen), null, s.keepScreenOnLive, { v -> vm.update { it.copy(keepScreenOnLive = v) } })
                 }
             }
             item(key = "calibration") {
-                GroupPanel(title = stringResource(R.string.set_calibration)) {
+                Section(title = stringResource(R.string.set_calibration)) {
                     DesignCapacityField(s.designCapacityOverrideMah) { v -> vm.update { it.copy(designCapacityOverrideMah = v) } }
-                    Hairline(inset)
                     SwitchRow(stringResource(R.string.set_dual_cell), stringResource(R.string.set_dual_cell_body), s.currentScale >= 2.0, { v -> vm.update { it.copy(currentScale = if (v) 2.0 else 1.0) } })
-                    Hairline(inset)
                     val signLabels = SignOverride.entries.associateWith { signLabel(it) }
                     ChoiceRow(
                         title = stringResource(R.string.set_sign),
@@ -156,7 +149,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenBackgroundHelp: () -> Unit, vm: Set
                 }
             }
             item(key = "data") {
-                GroupPanel(title = stringResource(R.string.set_data)) {
+                Section(title = stringResource(R.string.set_data)) {
                     NavRow(stringResource(R.string.set_export_sessions), { sessionsCsv.launch("sessions-$stamp.csv") })
                     NavRow(stringResource(R.string.set_export_samples), { samplesCsv.launch("samples-$stamp.csv") })
                     NavRow(stringResource(R.string.set_backup), { backup.launch("battery-history-$stamp.json") })
@@ -165,11 +158,10 @@ fun SettingsScreen(onBack: () -> Unit, onOpenBackgroundHelp: () -> Unit, vm: Set
                 }
             }
             item(key = "privacy") {
-                Panel(Modifier.fillMaxWidth(), tone = 0) {
-                    SectionLabel(stringResource(R.string.set_privacy))
-                    Text(stringResource(R.string.set_privacy_body), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary)
-                    Spacer(Modifier.height(10.dp))
-                    KeyValueRow(stringResource(R.string.set_version), "${BuildConfig.PRODUCT_NAME} ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                Section(title = stringResource(R.string.set_privacy)) {
+                    Text(stringResource(R.string.set_privacy_body), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 10.dp))
+                    Spacer(Modifier.height(18.dp))
+                    ValueRow(stringResource(R.string.set_version), "${BuildConfig.PRODUCT_NAME} ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                 }
             }
         }
@@ -213,9 +205,9 @@ private fun DesignCapacityField(current: Int?, onChange: (Int?) -> Unit) {
     var text by rememberSaveable { mutableStateOf(current?.toString() ?: "") }
     val parsed = text.trim().toIntOrNull()
     val invalid = text.isNotBlank() && (parsed == null || parsed !in 1000..20000)
-    Column(Modifier.padding(horizontal = Space.panel).padding(bottom = 14.dp)) {
+    Column(Modifier.padding(vertical = 12.dp)) {
         Text(stringResource(R.string.set_design_capacity), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(R.string.set_design_capacity_body), style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
+        Text(stringResource(R.string.set_design_capacity_body), style = MaterialTheme.typography.bodySmall, color = p.textSecondary)
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = text,
@@ -232,12 +224,14 @@ private fun DesignCapacityField(current: Int?, onChange: (Int?) -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
     }
+    Hairline()
 }
 
 @Composable
 private fun <T> ChoiceRow(title: String, options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = Space.panel, vertical = 10.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        ChoiceChips(options, selected, label, onSelect)
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 8.dp))
+        ChoiceStrip(options, selected, label, onSelect)
     }
+    Hairline()
 }

@@ -1,5 +1,6 @@
 package io.github.hesoyam.battery.designsystem.chart
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.geometry.Offset
 import kotlin.math.ceil
 import kotlin.math.floor

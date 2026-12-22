@@ -7,6 +7,8 @@ import io.github.hesoyam.battery.domain.diagnostics.CheckId
 import io.github.hesoyam.battery.domain.diagnostics.CheckStatus
 import io.github.hesoyam.battery.domain.diagnostics.DiagnosticsEngine
 import io.github.hesoyam.battery.domain.diagnostics.Recommendation
+import io.github.hesoyam.battery.domain.estimate.TimeEstimator
+import io.github.hesoyam.battery.domain.estimate.TimeForecast
 import io.github.hesoyam.battery.domain.insight.InsightEngine
 import io.github.hesoyam.battery.domain.insight.InsightType
 import io.github.hesoyam.battery.domain.insight.LiveWindow
@@ -16,8 +18,6 @@ import io.github.hesoyam.battery.model.ChargingSession
 import io.github.hesoyam.battery.model.PowerSource
 import io.github.hesoyam.battery.model.RecordingQuality
 import io.github.hesoyam.battery.model.SessionStats
-import io.github.hesoyam.battery.domain.estimate.TimeEstimator
-import io.github.hesoyam.battery.domain.estimate.TimeForecast
 import org.junit.Test
 
 class AnalyticsTest {
@@ -54,6 +54,20 @@ class AnalyticsTest {
         assertThat(curve).hasSize(20)
         assertThat(PowerCurveAnalyzer.typicalAt(10, curve)).isWithin(1e-9).of(20.0)
         assertThat(PowerCurveAnalyzer.typicalAt(90, curve)).isWithin(1e-9).of(4.0)
+    }
+
+    @Test fun `one long slow charge does not outweigh fast ones`() {
+        fun session(seconds: Int, ma: Int) = (0 until seconds).map { sample(it * 1000L, level = 50 + it * 5 / seconds, ma = ma) }
+        val fast = List(3) { session(60, 10_000) }
+        val slow = session(3_000, 1_500)
+        assertThat(PowerCurveAnalyzer.typicalAt(52, PowerCurveAnalyzer.byLevelAcross(fast + listOf(slow)))).isWithin(1e-9).of(40.0)
+    }
+
+    @Test fun `power per level averages charging samples only`() {
+        val samples = listOf(sample(0, level = 41, ma = 5000), sample(1000, level = 40, ma = 5000), sample(2000, level = 40, ma = 2500), sample(3000, level = 40, ma = -500))
+        val curve = PowerCurveAnalyzer.perLevel(samples)
+        assertThat(curve.map { it.level }).containsExactly(40, 41).inOrder()
+        assertThat(curve[0].powerW).isWithin(1e-9).of(15.0)
     }
 
     @Test fun `rate per level band from sessions`() {

@@ -3,11 +3,9 @@ package io.github.hesoyam.battery
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -19,9 +17,14 @@ import com.google.common.truth.Truth.assertThat
 import io.github.hesoyam.battery.designsystem.chart.ChartPoint
 import io.github.hesoyam.battery.designsystem.chart.ChartSeries
 import io.github.hesoyam.battery.designsystem.chart.LineChart
+import io.github.hesoyam.battery.designsystem.chart.Orb
+import io.github.hesoyam.battery.designsystem.chart.RidgePoint
+import io.github.hesoyam.battery.designsystem.chart.RidgeScene
+import io.github.hesoyam.battery.designsystem.chart.sky
+import io.github.hesoyam.battery.designsystem.component.ChartLegend
 import io.github.hesoyam.battery.designsystem.component.MetricCell
-import io.github.hesoyam.battery.designsystem.component.Panel
-import io.github.hesoyam.battery.designsystem.component.PowerGauge
+import io.github.hesoyam.battery.designsystem.component.Section
+import io.github.hesoyam.battery.designsystem.component.ValueRow
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
 import io.github.hesoyam.battery.feature.sessions.SessionRow
 import io.github.hesoyam.battery.model.ChargingSession
@@ -66,11 +69,12 @@ class ComponentsUiTest {
         var clicked = false
         compose.setContent {
             AppTheme(dark = true, reduceMotionOverride = true) {
-                SessionRow(session(), selecting = false, selected = false, onClick = { clicked = true })
+                SessionRow(session(), emptyList(), 40.0, Color.Red, selecting = false, selected = false, onClick = { clicked = true })
             }
         }
         compose.onNodeWithText("18", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("92", substring = true).performClick()
+        compose.onNodeWithText("92", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("38.9", substring = true).performClick()
         assertThat(clicked).isTrue()
     }
 
@@ -82,21 +86,23 @@ class ComponentsUiTest {
         compose.setContent {
             AppTheme(dark = dark, reduceMotionOverride = true) {
                 val p = AppTheme.palette
-                Column(Modifier.background(p.background).padding(16.dp)) {
-                    Panel(Modifier.fillMaxWidth()) {
-                        PowerGauge(fraction = 0.62f, levelFraction = 0.48f, color = p.charge, active = true, modifier = Modifier.size(220.dp)) {
-                            Text("24.8 W", style = AppTheme.numbers.large, color = p.textPrimary)
-                        }
+                Column(Modifier.background(p.background).padding(bottom = 16.dp)) {
+                    val usual = (0..19).map { RidgePoint(it / 20f, 42.0 - it * 1.9) }
+                    Column(Modifier.sky(p.skyCharge, p.background, scene = true, stars = dark)) {
+                        RidgeScene(p.skyCharge, usual, (22..48).map { RidgePoint(it / 100f, 44.0 - it * 0.2) }, 45.0, "Power by level", orb = Orb(0.48f, 34.4, "48%"), ticks = listOf("0", "50", "100%"))
                     }
-                    Panel(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                        MetricCell(label = "Voltage", value = "4.21", unit = "V", missingText = "Not available", footnote = "Confirmed · BatteryManager")
-                        MetricCell(label = "Input power", value = null, unit = "W", missingText = "Requires USB-C meter")
+                    ChartLegend(listOf("This charge" to p.skyCharge.line, "Usual" to p.skyCharge.farLow), Modifier.padding(horizontal = 16.dp))
+                    Section {
+                        ValueRow("Voltage", "4.21", unit = "V")
+                        ValueRow("Current", "7,800", unit = "mA", tag = "Estimated")
+                        ValueRow("Input power", "Requires USB-C meter")
                     }
-                    Panel(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                    Section(title = "Over time") {
                         val pts = (0 until 60).map { ChartPoint(it * 60_000L, 30.0 - it * 0.3 + (it % 5)) }
-                        LineChart(series = listOf(ChartSeries(pts, p.charge)), description = "Power")
+                        LineChart(series = listOf(ChartSeries(pts, p.charge)), description = "Power", height = 90.dp)
+                        SessionRow(session(), (18..92).map { RidgePoint(it / 100f, 39.0 - it * 0.3) }, 40.0, p.ridges[0], selecting = false, selected = false, onClick = {})
+                        SessionRow(session(ongoing = true), emptyList(), 40.0, p.ridges[2], selecting = true, selected = true, onClick = {})
                     }
-                    SessionRow(session(), selecting = false, selected = false, onClick = {})
                 }
             }
         }

@@ -115,7 +115,8 @@
     <string name="ins_need_history_title">Insights need more history</string>
     <string name="ins_need_history_body">%1$s of %2$s detailed sessions recorded. Comparisons appear after that.</string>
     <string name="widget_updated">Updated %1$s</string>
-    <string name="widget_power">Battery power</string>
+    <string name="widget_as_of">at %1$s</string>
+    <string name="widget_power">Power</string>
     <string name="widget_current">Current</string>
     <string name="widget_temp">Temperature</string>
     <string name="widget_chart_desc">Charge level over the last 3 hours</string>
@@ -126,9 +127,7 @@
     <string name="widget_compact_desc">Charge level and status</string>
     <string name="widget_medium_desc">Level, battery power, temperature</string>
     <string name="widget_large_desc">Key metrics and a 3-hour level chart</string>
-    <string name="now_into_battery">into the battery</string>
     <string name="now_from_battery">from the battery</string>
-    <string name="now_battery_power">Battery power</string>
     <string name="now_power_unavailable_title">Power can’t be calculated on this phone</string>
     <string name="now_power_unavailable_body">The phone does not report battery current, so watts are not shown instead of being guessed. Level, voltage and temperature still work.</string>
     <string name="now_voltage">Battery voltage</string>
@@ -156,7 +155,6 @@
     <string name="now_recording_blocked_body">Android didn’t allow the recorder to start when the charger was connected. Allow the app to run in the background, or open the app after plugging in.</string>
     <string name="now_allow_background">Allow background work</string>
     <string name="now_last_session">Last charge</string>
-    <string name="now_last_session_line">%1$d%% → %2$d%% in %3$s</string>
     <string name="now_insights">What’s happening</string>
     <string name="now_session_peak">Peak</string>
     <string name="now_session_duration">Duration</string>
@@ -184,7 +182,6 @@
     <string name="live_avg">Average</string>
     <string name="live_min">Min</string>
     <string name="live_duration">Duration</string>
-    <string name="live_eta" formatted="false">To 100%</string>
     <string name="live_keep_screen_on">Keep screen on</string>
     <string name="live_waiting_title">Waiting for data</string>
     <string name="live_waiting_body">Charts fill in as readings arrive, about once a second.</string>
@@ -233,8 +230,6 @@
     <string name="session_time_full" formatted="false">Time at 100%</string>
     <string name="session_time_hot">Time above %1$s °C</string>
     <string name="session_source">Connection</string>
-    <string name="session_power_chart">Power and temperature</string>
-    <string name="session_level_chart">Charge level</string>
     <string name="session_curve">Power by charge level</string>
     <string name="session_basic_note">Recorded without detailed sampling: only start, end and occasional snapshots. Turn on detailed recording for charts.</string>
     <string name="session_gap_note">Recording had a gap of %1$s; totals for that period are missing.</string>
@@ -265,11 +260,10 @@
     <string name="rel_high">High</string>
     <string name="health_estimates_count">Based on %1$d qualifying sessions, spread ±%2$s%%</string>
     <string name="health_collecting_title">Capacity estimate is being learned</string>
-    <string name="health_collecting_body">%1$d of %2$d qualifying sessions so far. A session qualifies when it is recorded in detail, gains at least 20%%, has no long gaps and its average temperature is between 10 and 45 °C. A charge from about 20%% to 80%% or more works best.</string>
+    <string name="health_collecting_body" formatted="false">A session qualifies when it is recorded in detail, gains at least 20%, has no long gaps and its average temperature is between 10 and 45 °C. A charge from about 20% to 80% or more works best.</string>
     <string name="health_recording_needed">Detailed recording is off, so no new estimates are collected.</string>
     <string name="health_method">How it’s calculated</string>
     <string name="health_method_body">Charge that went into the battery (from the fuel-gauge counter or the integrated current) divided by the level gained. The median of recent sessions is used. Android has no universal API for real remaining capacity, so this is an estimate, not a measurement.</string>
-    <string name="health_design_source">Source: %1$s</string>
     <string name="health_design_missing">The phone doesn’t declare its design capacity. Enter it in Settings to see health in percent.</string>
     <string name="health_design_set">Set design capacity</string>
     <string name="health_history">Capacity over time</string>
@@ -501,4 +495,24 @@
     <string name="onb_recording_body">A notification is visible while charging; nothing runs when unplugged except a short reading every 30 minutes. You can change this in Settings.</string>
     <string name="onb_enable">Turn on detailed recording</string>
     <string name="onb_skip">Not now</string>
+    <string name="ridge_title">Battery power by charge level</string>
+    <string name="ridge_title_empty">No power history yet</string>
+    <string name="ridge_this">This charge</string>
+    <string name="ridge_usual">Usual, from your history</string>
+    <string name="ridge_usual_charging">Usual while charging, from your history</string>
+    <string name="ridge_no_history">A second ridge with your usual power appears once charging sessions have been recorded in detail.</string>
+    <string name="ridge_desc_part">%1$d–%2$d%%: %3$s %4$s</string>
+    <string name="history_scale_hint" formatted="false">The horizontal position is the charge level from 0 to 100%, the height is power.</string>
+    <string name="health_new_battery">New battery, %1$s %2$s</string>
+    <string name="session_by_time">Over time</string>
+    <string name="session_by_time_sub">large figure: maximum</string>
+    <string name="history_show_all">Show all: %1$d</string>
+    <string name="history_tag_rate">%1$s, %2$s %3$s</string>
+    <string name="health_reliability_line">Reliability: %1$s</string>
+    <string name="health_collecting_of">of %1$d</string>
+    <string name="health_collecting_sessions">Suitable sessions</string>
+    <string name="diag_checks">Checks</string>
+    <string name="diag_note_estimated">— calculated by the app from system data.</string>
+    <string name="diag_note_possible">— a likely explanation, not proven.</string>
+    <string name="diag_note_plain">No mark: the value comes straight from the system.</string>
 </resources>

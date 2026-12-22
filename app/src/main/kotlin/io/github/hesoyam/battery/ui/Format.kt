@@ -61,6 +61,9 @@ fun Context.duration(ms: Long): String {
     }
 }
 
+/** A label used inside a sentence: "Wall charger" loses its capital, "USB port" keeps it. */
+fun String.midSentence(): String = if (length > 1 && this[1].isLowerCase()) replaceFirstChar { it.lowercase() } else this
+
 @Composable
 fun durationText(ms: Long): String = LocalContext.current.duration(ms)
 
@@ -76,13 +79,6 @@ fun Confidence.description(): Int = when (this) {
     Confidence.ESTIMATED -> R.string.conf_estimated_desc
     Confidence.POSSIBLE -> R.string.conf_possible_desc
     Confidence.UNKNOWN -> R.string.conf_unknown_desc
-}
-
-fun Confidence.color(p: Palette): Color = when (this) {
-    Confidence.CONFIRMED -> p.confirmed
-    Confidence.ESTIMATED -> p.estimated
-    Confidence.POSSIBLE -> p.possible
-    Confidence.UNKNOWN -> p.unknown
 }
 
 fun DataSource.label(): Int = when (this) {

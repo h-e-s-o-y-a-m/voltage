@@ -3,6 +3,8 @@ package io.github.hesoyam.battery.designsystem.chart
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -59,14 +61,14 @@ fun BinChart(
             val left = ticks.maxOf { it.second.size.width } + 8.dp.toPx()
             val slot = (size.width - left) / bins.size
             val barW = (slot * 0.68f).coerceAtMost(28.dp.toPx())
-            val radius = CornerRadius((barW / 3).coerceAtMost(5.dp.toPx()))
-            fun bar(cx: Float, v: Double) = RoundRect(Rect(cx - barW / 2, yOf(v), cx + barW / 2, base), topLeft = radius, topRight = radius)
+            val round = CornerRadius(barW / 2.5f)
+            fun cap(cx: Float, v: Double) = RoundRect(Rect(cx - barW / 2, yOf(v), cx + barW / 2, base), topLeft = round, topRight = round)
             val medians = Path()
             val uppers = Path()
             bins.forEachIndexed { i, b ->
                 val cx = left + slot * (i + 0.5f)
-                b.upper?.let { uppers.addRoundRect(bar(cx, it)) }
-                medians.addRoundRect(bar(cx, b.value))
+                b.upper?.let { uppers.addRoundRect(cap(cx, it)) }
+                medians.addRoundRect(cap(cx, b.value))
             }
             val every = ceil((labels.maxOf { it.size.width } + 6.dp.toPx()) / slot).toInt().coerceAtLeast(1)
 
@@ -77,7 +79,7 @@ fun BinChart(
                     drawText(l, topLeft = Offset(0f, y - l.size.height / 2))
                 }
                 scale(1f, grow.value, Offset(0f, base)) {
-                    drawPath(uppers, color, alpha = 0.18f)
+                    drawPath(uppers, color, alpha = 0.25f)
                     drawPath(medians, color)
                 }
                 labels.forEachIndexed { i, l ->

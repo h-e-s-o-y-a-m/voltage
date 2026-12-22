@@ -1,6 +1,8 @@
 package io.github.hesoyam.battery.feature.diagnostics
 
 import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,10 +10,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ElectricalServices
+import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.HourglassEmpty
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -21,8 +26,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -32,10 +40,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.hesoyam.battery.R
 import io.github.hesoyam.battery.data.capabilities.CapabilityRepository
-import io.github.hesoyam.battery.designsystem.component.InfoState
-import io.github.hesoyam.battery.designsystem.component.Panel
-import io.github.hesoyam.battery.designsystem.component.SectionLabel
-import io.github.hesoyam.battery.designsystem.component.StatusPill
+import io.github.hesoyam.battery.designsystem.component.Hairline
+import io.github.hesoyam.battery.designsystem.component.Notice
+import io.github.hesoyam.battery.designsystem.component.Section
 import io.github.hesoyam.battery.designsystem.component.TrustTag
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
 import io.github.hesoyam.battery.designsystem.theme.Palette
@@ -46,14 +53,17 @@ import io.github.hesoyam.battery.domain.diagnostics.DiagnosticsEngine
 import io.github.hesoyam.battery.domain.diagnostics.DiagnosticsReport
 import io.github.hesoyam.battery.domain.diagnostics.Recommendation
 import io.github.hesoyam.battery.domain.insight.LiveWindow
+import io.github.hesoyam.battery.feature.live.TEMPERATURE
+import io.github.hesoyam.battery.model.Confidence
 import io.github.hesoyam.battery.monitor.AnalyticsRepository
 import io.github.hesoyam.battery.monitor.LiveTelemetry
 import io.github.hesoyam.battery.ui.Fmt
+import io.github.hesoyam.battery.ui.HeroNote
 import io.github.hesoyam.battery.ui.Note
 import io.github.hesoyam.battery.ui.ScreenList
 import io.github.hesoyam.battery.ui.color
-import io.github.hesoyam.battery.ui.description
 import io.github.hesoyam.battery.ui.label
+import io.github.hesoyam.battery.ui.text
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -97,47 +107,76 @@ fun DiagnosticsScreen(onBack: () -> Unit, vm: DiagnosticsViewModel = hiltViewMod
         vm.onVisible()
         onStopOrDispose { vm.onHidden() }
     }
-    ScreenList(title = stringResource(R.string.diag_title), onBack = onBack) {
-        item(key = "intro") { Text(stringResource(R.string.diag_intro), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary) }
-        if (!state.loaded) return@ScreenList
-        if (!state.plugged) {
-            item { InfoState(Icons.Rounded.ElectricalServices, stringResource(R.string.diag_not_plugged_title), stringResource(R.string.diag_not_plugged_body)) }
-            return@ScreenList
-        }
-        val report = state.report ?: return@ScreenList
-        item(key = "overall") {
-            Panel(Modifier.fillMaxWidth()) {
-                val (text, color) = when (report.overall) {
-                    CheckStatus.PROBLEM -> R.string.diag_overall_problem to p.hot
-                    CheckStatus.ATTENTION -> R.string.diag_overall_attention to p.warm
-                    CheckStatus.NOT_CHECKED -> R.string.diag_overall_unknown to p.textTertiary
-                    else -> R.string.diag_overall_ok to p.normal
+    val report = state.report?.takeIf { state.loaded && state.plugged }
+    ScreenList(
+        title = stringResource(R.string.diag_title), onBack = onBack,
+        hero = {
+            if (report == null) {
+                HeroNote(stringResource(R.string.diag_intro))
+            } else {
+                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(report.overall.icon(), null, Modifier.size(44.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(
+                                when (report.overall) {
+                                    CheckStatus.PROBLEM -> R.string.diag_overall_problem
+                                    CheckStatus.ATTENTION -> R.string.diag_overall_attention
+                                    CheckStatus.NOT_CHECKED -> R.string.diag_overall_unknown
+                                    else -> R.string.diag_overall_ok
+                                },
+                            ),
+                            style = MaterialTheme.typography.headlineSmall,
+                        )
+                        HeroNote(stringResource(R.string.diag_intro), Modifier.padding(top = 4.dp))
+                    }
                 }
-                StatusPill(stringResource(text), color, live = false)
                 if (report.windowMs < DiagnosticsEngine.MIN_WINDOW_MS) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.diag_collecting, "${report.windowMs / 1000} " + stringResource(R.string.unit_s)), style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
-                    Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(progress = { (report.windowMs / DiagnosticsEngine.MIN_WINDOW_MS.toFloat()).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = p.accent, trackColor = p.surface3)
+                    HeroNote(stringResource(R.string.diag_collecting, "${report.windowMs / 1000} " + stringResource(R.string.unit_s)), Modifier.padding(top = 14.dp, bottom = 6.dp))
+                    LinearProgressIndicator(
+                        progress = { (report.windowMs / DiagnosticsEngine.MIN_WINDOW_MS.toFloat()).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().height(8.dp), color = p.onSky, trackColor = p.onSky.copy(alpha = 0.25f),
+                        strokeCap = StrokeCap.Round, gapSize = 0.dp, drawStopIndicator = {},
+                    )
                 }
             }
+        },
+    ) {
+        if (!state.loaded) return@ScreenList
+        if (report == null) {
+            item { Notice(Icons.Rounded.ElectricalServices, stringResource(R.string.diag_not_plugged_title), stringResource(R.string.diag_not_plugged_body)) }
+            return@ScreenList
         }
         if (report.recommendations.isNotEmpty()) {
             item(key = "recs") {
-                Panel(Modifier.fillMaxWidth(), tone = 2) {
-                    SectionLabel(stringResource(R.string.diag_recommendations))
+                Section(title = stringResource(R.string.diag_recommendations)) {
                     report.recommendations.forEach { r ->
-                        Row(Modifier.padding(vertical = 4.dp)) {
-                            Icon(Icons.Rounded.CheckCircle, null, tint = p.accent, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(10.dp))
-                            Text(stringResource(r.text()), style = MaterialTheme.typography.bodyMedium)
-                        }
+                        Text(stringResource(r.text()), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                        Hairline()
                     }
                 }
             }
         }
-        items(report.checks, key = { it.id }) { c -> CheckRow(context, c, p) }
+        item(key = "checks") {
+            // What needs attention comes first; the order within one status stays as the engine gives it.
+            val checks = report.checks.sortedBy { ORDER.indexOf(it.status) }
+            Section(title = stringResource(R.string.diag_checks)) {
+                checks.forEach { CheckRow(context, it, p) }
+                Footnote(checks.filter { it.status != CheckStatus.NOT_CHECKED }.map { it.confidence }.toSet())
+            }
+        }
     }
+}
+
+private val ORDER = listOf(CheckStatus.PROBLEM, CheckStatus.ATTENTION, CheckStatus.INFO, CheckStatus.OK, CheckStatus.NOT_CHECKED)
+
+private fun CheckStatus.icon(): ImageVector = when (this) {
+    CheckStatus.OK -> Icons.Rounded.CheckCircle
+    CheckStatus.ATTENTION -> Icons.Rounded.Warning
+    CheckStatus.PROBLEM -> Icons.Rounded.Error
+    CheckStatus.INFO -> Icons.Rounded.Info
+    CheckStatus.NOT_CHECKED -> Icons.Rounded.HourglassEmpty
 }
 
 @Composable
@@ -146,24 +185,40 @@ private fun CheckRow(context: Context, c: CheckResult, p: Palette) {
         CheckStatus.OK -> p.normal
         CheckStatus.ATTENTION -> p.warm
         CheckStatus.PROBLEM -> p.hot
-        CheckStatus.INFO -> p.estimated
-        CheckStatus.NOT_CHECKED -> p.textTertiary
+        CheckStatus.INFO -> p.discharge
+        CheckStatus.NOT_CHECKED -> p.textSecondary
     }
-    Panel(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(c.id.title()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(12.dp))
-            TrustTag(stringResource(c.status.label()), color)
+    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {}) {
+        Icon(c.status.icon(), null, Modifier.size(22.dp), tint = color)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(c.id.title()), style = MaterialTheme.typography.titleMedium)
+            context.describe(c)?.let { Note(it, Modifier.padding(top = 2.dp)) }
         }
-        val body = context.describe(c)
-        if (body != null) {
-            Spacer(Modifier.height(4.dp))
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = p.textSecondary)
+        Spacer(Modifier.width(12.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            Text(stringResource(c.status.label()), style = MaterialTheme.typography.labelMedium)
+            if (c.status != CheckStatus.NOT_CHECKED && c.confidence != Confidence.CONFIRMED) TrustTag(stringResource(c.confidence.label()), Modifier.padding(top = 4.dp))
         }
-        if (c.status != CheckStatus.NOT_CHECKED) {
-            Spacer(Modifier.height(8.dp))
-            Note(stringResource(c.confidence.label()) + ". " + stringResource(c.confidence.description()))
-        }
+    }
+    Hairline()
+}
+
+/** Explains the marks used in the list above, and only those. */
+@Composable
+private fun Footnote(used: Set<Confidence>) {
+    Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (Confidence.ESTIMATED in used) Mark(Confidence.ESTIMATED, R.string.diag_note_estimated)
+        if (Confidence.POSSIBLE in used) Mark(Confidence.POSSIBLE, R.string.diag_note_possible)
+        if (Confidence.CONFIRMED in used) Note(stringResource(R.string.diag_note_plain))
+    }
+}
+
+@Composable
+private fun Mark(confidence: Confidence, note: Int) {
+    Row {
+        TrustTag(stringResource(confidence.label()))
+        Note(stringResource(note), Modifier.padding(start = 6.dp))
     }
 }
 

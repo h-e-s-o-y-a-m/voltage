@@ -1,9 +1,8 @@
 package io.github.hesoyam.battery.feature.lab
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
@@ -28,14 +27,17 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hesoyam.battery.R
-import io.github.hesoyam.battery.designsystem.component.Hairline
-import io.github.hesoyam.battery.designsystem.component.InfoState
-import io.github.hesoyam.battery.designsystem.component.KeyValueRow
-import io.github.hesoyam.battery.designsystem.component.Panel
+import io.github.hesoyam.battery.designsystem.component.Notice
+import io.github.hesoyam.battery.designsystem.component.Section
+import io.github.hesoyam.battery.designsystem.component.ValueRow
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
 import io.github.hesoyam.battery.model.ChargerProfile
 import io.github.hesoyam.battery.ui.Fmt
+import io.github.hesoyam.battery.ui.Note
+import io.github.hesoyam.battery.ui.NoteItem
 import io.github.hesoyam.battery.ui.ScreenList
+import io.github.hesoyam.battery.ui.label
+import io.github.hesoyam.battery.ui.missing
 
 private sealed interface ChargerDialog {
     data object Add : ChargerDialog
@@ -54,37 +56,33 @@ fun ChargersScreen(onBack: () -> Unit, vm: ChargersViewModel = hiltViewModel()) 
         onBack = onBack,
         actions = { IconButton(onClick = { dialog = ChargerDialog.Add }) { Icon(Icons.Rounded.Add, stringResource(R.string.ch_add)) } },
     ) {
-        item(key = "intro") { Text(stringResource(R.string.ch_intro), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary) }
+        item(key = "intro") { NoteItem(stringResource(R.string.ch_intro)) }
         if (state.loaded && state.stats.isEmpty()) {
             item(key = "empty") {
-                InfoState(Icons.Rounded.ElectricalServices, stringResource(R.string.ch_empty_title), stringResource(R.string.ch_empty_body))
+                Notice(Icons.Rounded.ElectricalServices, stringResource(R.string.ch_empty_title), stringResource(R.string.ch_empty_body), actionLabel = stringResource(R.string.ch_add), onAction = { dialog = ChargerDialog.Add })
             }
         }
         state.stats.forEach { st ->
             item(key = "c${st.profile.id}") {
-                Panel(Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                            Text(st.profile.name, style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(R.string.ch_sessions, st.sessions), style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
+                @Composable
+                fun value(label: Int, v: Double?, unit: String, format: (Double) -> String) = ValueRow(stringResource(label), v?.let(format) ?: missing, unit = if (v != null) unit else "")
+                Section {
+                    Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(st.profile.name, style = MaterialTheme.typography.titleSmall)
+                            Note(stringResource(R.string.ch_sessions, st.sessions))
                         }
                         IconButton(onClick = { dialog = ChargerDialog.Rename(st.profile) }) { Icon(Icons.Rounded.Edit, stringResource(R.string.ch_rename)) }
                         IconButton(onClick = { dialog = ChargerDialog.Delete(st.profile) }) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete)) }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    KeyValueRow(stringResource(R.string.ch_peak), st.medianMaxPowerW?.let { Fmt.watts(it) + " " + Fmt.u.w } ?: missing)
-                    Hairline()
-                    KeyValueRow(stringResource(R.string.ch_avg), st.medianAvgPowerW?.let { Fmt.watts(it) + " " + Fmt.u.w } ?: missing)
-                    Hairline()
-                    KeyValueRow(stringResource(R.string.ch_rate), st.medianRate20to80?.let { Fmt.d(it, 0) + " " + Fmt.u.pctH } ?: missing)
-                    Hairline()
-                    KeyValueRow(stringResource(R.string.ch_temp), st.medianMaxTempC?.let { Fmt.temp(it) + " " + Fmt.u.c } ?: missing)
+                    value(R.string.ch_peak, st.medianMaxPowerW, Fmt.u.w, Fmt::watts)
+                    value(R.string.ch_avg, st.medianAvgPowerW, Fmt.u.w, Fmt::watts)
+                    value(R.string.ch_rate, st.medianRate20to80, Fmt.u.pctH) { Fmt.d(it, 0) }
+                    value(R.string.ch_temp, st.medianMaxTempC, Fmt.u.c, Fmt::temp)
                 }
             }
         }
-        if (state.stats.isNotEmpty()) {
-            item(key = "note") { Text(stringResource(R.string.ch_battery_side_note), style = MaterialTheme.typography.bodySmall, color = p.textTertiary) }
-        }
+        if (state.stats.isNotEmpty()) item(key = "note") { NoteItem(stringResource(R.string.ch_battery_side_note)) }
     }
 
     when (val d = dialog) {

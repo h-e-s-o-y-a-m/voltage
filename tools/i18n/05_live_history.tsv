@@ -16,7 +16,6 @@ live_max	Max	Макс
 live_avg	Average	Среднее
 live_min	Min	Мин
 live_duration	Duration	Длительность
-live_eta	To 100%	До 100%
 live_keep_screen_on	Keep screen on	Не гасить экран
 live_waiting_title	Waiting for data	Ждём данные
 live_waiting_body	Charts fill in as readings arrive, about once a second.	Графики заполняются по мере поступления данных — примерно раз в секунду.
@@ -67,8 +66,6 @@ session_rate	Average speed	Средняя скорость
 session_time_full	Time at 100%	Время на 100%
 session_time_hot	Time above %1$s °C	Время выше %1$s °C
 session_source	Connection	Подключение
-session_power_chart	Power and temperature	Мощность и температура
-session_level_chart	Charge level	Уровень заряда
 session_curve	Power by charge level	Мощность по уровню заряда
 session_basic_note	Recorded without detailed sampling: only start, end and occasional snapshots. Turn on detailed recording for charts.	Записано без подробных замеров: только начало, конец и редкие снимки. Включите подробную запись, чтобы видеть графики.
 session_gap_note	Recording had a gap of %1$s; totals for that period are missing.	В записи был пропуск %1$s; итоги за этот период отсутствуют.
