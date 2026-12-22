@@ -10,7 +10,6 @@ plugins {
 }
 
 val productName = providers.gradleProperty("product.displayName").get()
-val launcherName = providers.gradleProperty("product.launcherName").get()
 val productId = providers.gradleProperty("product.applicationId").get()
 
 // Release signing: read from keystore.properties (git-ignored) or environment.
@@ -35,7 +34,7 @@ android {
         versionCode = providers.gradleProperty("product.versionCode").get().toInt()
         versionName = providers.gradleProperty("product.versionName").get()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        resValue("string", "app_name", launcherName)
+        resValue("string", "app_name", productName)
         buildConfigField("String", "PRODUCT_NAME", "\"$productName\"")
     }
 
@@ -60,7 +59,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "$launcherName Debug")
+            resValue("string", "app_name", "$productName Debug")
         }
         release {
             isMinifyEnabled = true

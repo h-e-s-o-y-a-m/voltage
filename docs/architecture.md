@@ -7,7 +7,7 @@
 | `:core:model` | Kotlin | Data types: `Measurement`, `BatterySnapshot`, `DeviceCapabilities`, sessions, samples, capacity estimates. No Android dependencies. |
 | `:core:domain` | Kotlin | Pure logic: current normalization, power math, charging classifier, session statistics, time and capacity estimates, health, analytics, insights, diagnostics. |
 | `:core:data` | Android library | Platform reading (`BatteryReader`), capability probe, providers, OEM adapters, USB-C meter interface, Room history, session recorder, export and restore, settings (DataStore). |
-| `:core:designsystem` | Android library | Theme, palette, typography, panels, power gauge, line and bin charts. |
+| `:core:designsystem` | Android library | Theme, palette, typography, shared components, landscape, line and bin charts. |
 | `:app` | Application | Screens, view models, live telemetry, foreground recording service, receivers, WorkManager, notifications, widgets, Shizuku reader. |
 
 Kotlin packages are brand-neutral (`io.github.hesoyam.battery.*`); the product name and application id are set in [gradle.properties](../gradle.properties).

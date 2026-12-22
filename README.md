@@ -10,13 +10,13 @@ Android app that shows what your battery and charger actually do. Every number s
 |---|---|---|---|
 | ![Charging Lab](docs/screenshots/lab.png) | ![Power analyzer](docs/screenshots/analyzer.png) | ![Diagnostics](docs/screenshots/diagnostics.png) | ![Settings](docs/screenshots/settings.png) |
 
-Screenshots: Xiaomi 17 with a full battery on a charger.
+Screenshots show demo data.
 
 ## What it does
 
 | Screen | What you get |
 |---|---|
-| Now | Battery-side power, current, voltage, temperature, charging state with the reason, time to full or empty |
+| Now | Battery-side power, current, voltage, temperature, charging state with the reason, time to full or empty; power by charge level compared with your usual power |
 | Live monitor | 1-second charts of power, current, voltage and temperature over 1, 5, 15, 60 minutes or the whole session |
 | History | Charging sessions with duration, level gained, energy, average and peak power, temperature; comparison of two sessions |
 | Battery health | Capacity estimated from your charging sessions, reliability of the estimate, cycle count where Android reports it |
@@ -24,7 +24,7 @@ Screenshots: Xiaomi 17 with a full battery on a charger.
 | Charging Lab | Raw platform values, what this phone supports, power by charge level and temperature, charger comparison, optional kernel values via Shizuku |
 | Settings | Recording, alerts at 80/90/100 %, overheat and charging complete, theme, calibration, CSV and JSON export, restore |
 
-Three home-screen widgets: the small one shows the charge level, the larger ones add battery-side power, temperature, current and a power sparkline.
+Three home-screen widgets. The small one shows the charge level and state, the medium one adds battery-side power and temperature, the large one also shows current and the charge level over the last 3 hours.
 
 ## What it cannot measure
 
