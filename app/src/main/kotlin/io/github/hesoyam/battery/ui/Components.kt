@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -140,10 +141,9 @@ fun ScreenList(
     val start = with(density) { 12.dp.toPx() }
     val span = with(density) { 90.dp.toPx() }
     Box(Modifier.fillMaxSize().background(p.background)) {
-        if (hero == null) Spacer(Modifier.fillMaxWidth().height(bar + 90.dp).sky(sky, p.background, scene = false, stars = p.isDark))
         LazyColumn(
             state = state,
-            contentPadding = PaddingValues(top = if (hero == null) bar else 0.dp, bottom = bottom + 28.dp),
+            contentPadding = PaddingValues(bottom = bottom + 28.dp),
             modifier = Modifier.fillMaxSize().imePadding(),
         ) {
             if (hero != null) {
@@ -153,6 +153,14 @@ fun ScreenList(
                             Column(Modifier.fillMaxWidth().padding(start = Space.screen, end = Space.screen, top = bar + 6.dp, bottom = if (scene == null) 24.dp else 0.dp), content = hero)
                             scene?.invoke()
                         }
+                    }
+                }
+            } else {
+                // The sky reaches under the first rows and leaves with the scroll. By the time this item
+                // is gone, the rest of the sky is behind the solid header.
+                item(key = "sky") {
+                    Box(Modifier.fillMaxWidth().height(bar)) {
+                        Spacer(Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true).height(bar + 90.dp).sky(sky, p.background, scene = false, stars = p.isDark))
                     }
                 }
             }
