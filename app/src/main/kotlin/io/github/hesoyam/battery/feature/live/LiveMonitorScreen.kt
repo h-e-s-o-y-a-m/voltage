@@ -7,16 +7,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ElectricalServices
 import androidx.compose.material.icons.rounded.HourglassEmpty
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -24,11 +19,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hesoyam.battery.R
-import io.github.hesoyam.battery.ui.missingText
 import io.github.hesoyam.battery.designsystem.chart.ChartPoint
 import io.github.hesoyam.battery.designsystem.chart.ChartSeries
 import io.github.hesoyam.battery.designsystem.chart.LineChart
+import io.github.hesoyam.battery.designsystem.component.ChartLegend
 import io.github.hesoyam.battery.designsystem.component.ChoiceChips
+import io.github.hesoyam.battery.designsystem.component.GroupPanel
 import io.github.hesoyam.battery.designsystem.component.InfoState
 import io.github.hesoyam.battery.designsystem.component.MetricCell
 import io.github.hesoyam.battery.designsystem.component.Panel
@@ -39,10 +35,11 @@ import io.github.hesoyam.battery.designsystem.theme.temperature
 import io.github.hesoyam.battery.model.BatterySample
 import io.github.hesoyam.battery.ui.Fmt
 import io.github.hesoyam.battery.ui.ScreenList
+import io.github.hesoyam.battery.ui.SwitchRow
 import io.github.hesoyam.battery.ui.color
 import io.github.hesoyam.battery.ui.durationText
 import io.github.hesoyam.battery.ui.label
-import io.github.hesoyam.battery.ui.missing
+import io.github.hesoyam.battery.ui.missingText
 import io.github.hesoyam.battery.ui.text
 
 @Composable
@@ -72,7 +69,7 @@ fun LiveMonitorScreen(onBack: () -> Unit, vm: LiveMonitorViewModel = hiltViewMod
                 result?.let { StatusPill(stringResource(it.classification.state.label()), it.classification.state.color(p), live = snap.isPlugged) }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth()) {
-                    MetricCell(stringResource(R.string.live_power), snap.batteryPowerW.text { Fmt.watts(it) }, stringResource(R.string.unit_w), Modifier.weight(1f), valueColor = p.accent, missingText = snap.batteryPowerW.missingText())
+                    MetricCell(stringResource(R.string.live_power), snap.batteryPowerW.text { Fmt.watts(it) }, stringResource(R.string.unit_w), Modifier.weight(1f), valueColor = if ((snap.batteryPowerW.value ?: 0.0) < 0) p.discharge else p.charge, missingText = snap.batteryPowerW.missingText())
                     MetricCell(stringResource(R.string.live_current), snap.batteryCurrentMa.text { Fmt.ma(it) }, stringResource(R.string.unit_ma), Modifier.weight(1f), missingText = snap.batteryCurrentMa.missingText())
                 }
                 Spacer(Modifier.height(14.dp))
@@ -123,30 +120,23 @@ fun LiveMonitorScreen(onBack: () -> Unit, vm: LiveMonitorViewModel = hiltViewMod
                     Spacer(Modifier.height(14.dp))
                     Row(Modifier.fillMaxWidth()) {
                         MetricCell(stringResource(R.string.live_duration), durationText(st.durationMs), "", Modifier.weight(1f), missingText = "")
-                        MetricCell(stringResource(R.string.live_level), st.levelChange?.let { (if (it > 0) "+" else "") + it }, "%", Modifier.weight(1f), missingText = stringResource(R.string.not_available))
-                        MetricCell(stringResource(R.string.live_temperature), st.tempChange?.let { Fmt.signed(it, 1) }, Fmt.u.c, Modifier.weight(1f), missingText = stringResource(R.string.not_available))
+                        MetricCell(stringResource(R.string.live_level_change), st.levelChange?.let { Fmt.signed(it.toDouble(), 0) }, "%", Modifier.weight(1f), missingText = stringResource(R.string.not_available))
+                        MetricCell(stringResource(R.string.live_temp_change), st.tempChange?.let { Fmt.signed(it, 1) }, Fmt.u.c, Modifier.weight(1f), missingText = stringResource(R.string.not_available))
                     }
                 }
             }
         }
         val s = state.samples
         if (s.size >= 2) {
-            item(key = "power") { ChartPanel(stringResource(R.string.live_power), s, state.from..state.to, p.charge, { Fmt.watts(it) + " " + Fmt.u.w }, { it.powerW }, secondary = Triple(p.warm, { v: Double -> Fmt.temp(v) + "°" }, { b: BatterySample -> b.temperatureC })) }
-            item(key = "current") { ChartPanel(stringResource(R.string.live_current), s, state.from..state.to, p.estimated, { Fmt.ma(it.toInt()) + " " + Fmt.u.ma }, { it.currentMa?.toDouble() }, floor = null) }
-            item(key = "voltage") { ChartPanel(stringResource(R.string.live_voltage), s, state.from..state.to, p.textSecondary, { Fmt.d(it / 1000, 2) + " " + Fmt.u.v }, { it.voltageMv?.toDouble() }, floor = null) }
-            item(key = "level") { ChartPanel(stringResource(R.string.live_level), s, state.from..state.to, p.normal, { Fmt.d(it, 0) + "%" }, { it.levelPercent.toDouble() }) }
+            item(key = "power") { ChartPanel(stringResource(R.string.live_power), s, state.from..state.to, p.charge, { Fmt.watts(it) + " " + Fmt.u.w }, { Fmt.tick(it) + " " + Fmt.u.w }, { it.powerW }, secondary = Triple(p.warm, { v: Double -> Fmt.tick(v) + "°" }, { b: BatterySample -> b.temperatureC })) }
+            item(key = "current") { ChartPanel(stringResource(R.string.live_current), s, state.from..state.to, p.estimated, { Fmt.ma(it.toInt()) + " " + Fmt.u.ma }, { Fmt.ma(it.toInt()) }, { it.currentMa?.toDouble() }, include = null) }
+            item(key = "voltage") { ChartPanel(stringResource(R.string.live_voltage), s, state.from..state.to, p.textSecondary, { Fmt.d(it / 1000, 2) + " " + Fmt.u.v }, { Fmt.d(it / 1000, 2) + " " + Fmt.u.v }, { it.voltageMv?.toDouble() }, include = null) }
+            item(key = "level") { ChartPanel(stringResource(R.string.live_level), s, state.from..state.to, p.normal, { Fmt.d(it, 0) + "%" }, { Fmt.tick(it) + "%" }, { it.levelPercent.toDouble() }, include = null) }
         } else {
             item { InfoState(Icons.Rounded.HourglassEmpty, stringResource(R.string.live_waiting_title), stringResource(R.string.live_waiting_body)) }
         }
         item(key = "keep") {
-            Panel(Modifier.fillMaxWidth(), tone = 0) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.live_keep_screen_on), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Switch(checked = state.keepScreenOn, onCheckedChange = { vm.setKeepScreenOn(it) })
-                }
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.live_background_note), style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
-            }
+            GroupPanel { SwitchRow(stringResource(R.string.live_keep_screen_on), stringResource(R.string.live_background_note), state.keepScreenOn) { vm.setKeepScreenOn(it) } }
         }
     }
 }
@@ -158,16 +148,18 @@ private fun ChartPanel(
     range: LongRange,
     color: Color,
     format: (Double) -> String,
+    axis: (Double) -> String,
     selector: (BatterySample) -> Double?,
-    floor: Double? = 0.0,
+    include: Double? = 0.0,
     secondary: Triple<Color, (Double) -> String, (BatterySample) -> Double?>? = null,
 ) {
     Panel(Modifier.fillMaxWidth()) {
         SectionLabel(title)
+        secondary?.let { ChartLegend(listOf(title to color, stringResource(R.string.live_temperature) to it.first)) }
         val series = buildList {
-            add(ChartSeries(samples.map { ChartPoint(it.timestamp, selector(it)) }, color, formatter = format))
+            add(ChartSeries(samples.map { ChartPoint(it.timestamp, selector(it)) }, color, formatter = format, axisFormatter = axis))
             secondary?.let { (c, f, sel) -> add(ChartSeries(samples.map { ChartPoint(it.timestamp, sel(it)) }, c, fill = false, secondary = true, formatter = f)) }
         }
-        LineChart(series, xRange = range, yMinFloor = floor, xLabel = { Fmt.time(it) }, description = title, maxGapMs = 120_000)
+        LineChart(series, xRange = range, yInclude = include, xLabel = { Fmt.time(it) }, description = title, maxGapMs = 120_000)
     }
 }

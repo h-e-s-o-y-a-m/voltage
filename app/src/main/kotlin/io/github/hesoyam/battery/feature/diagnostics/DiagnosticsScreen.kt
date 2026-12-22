@@ -1,16 +1,18 @@
 package io.github.hesoyam.battery.feature.diagnostics
 
 import android.content.Context
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ElectricalServices
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,16 +49,20 @@ import io.github.hesoyam.battery.domain.insight.LiveWindow
 import io.github.hesoyam.battery.monitor.AnalyticsRepository
 import io.github.hesoyam.battery.monitor.LiveTelemetry
 import io.github.hesoyam.battery.ui.Fmt
+import io.github.hesoyam.battery.ui.Note
 import io.github.hesoyam.battery.ui.ScreenList
 import io.github.hesoyam.battery.ui.color
+import io.github.hesoyam.battery.ui.description
 import io.github.hesoyam.battery.ui.label
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 
 data class DiagUiState(val plugged: Boolean = false, val report: DiagnosticsReport? = null, val loaded: Boolean = false)
 
@@ -74,7 +80,7 @@ class DiagnosticsViewModel @Inject constructor(
             report = DiagnosticsEngine.run(LiveWindow(window), snap.status, snap.powerSource, snap.levelPercent.value, r.raw.isInteractive, m.levelCurve, c),
             loaded = true,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiagUiState())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiagUiState())
 
     fun onVisible() = telemetry.acquire(OWNER, 1_000)
     fun onHidden() = telemetry.release(OWNER)
@@ -92,7 +98,7 @@ fun DiagnosticsScreen(onBack: () -> Unit, vm: DiagnosticsViewModel = hiltViewMod
         onStopOrDispose { vm.onHidden() }
     }
     ScreenList(title = stringResource(R.string.diag_title), onBack = onBack) {
-        item(key = "intro") { Text(stringResource(R.string.diag_intro), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary, modifier = Modifier.padding(horizontal = 4.dp)) }
+        item(key = "intro") { Text(stringResource(R.string.diag_intro), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary) }
         if (!state.loaded) return@ScreenList
         if (!state.plugged) {
             item { InfoState(Icons.Rounded.ElectricalServices, stringResource(R.string.diag_not_plugged_title), stringResource(R.string.diag_not_plugged_body)) }
@@ -110,7 +116,7 @@ fun DiagnosticsScreen(onBack: () -> Unit, vm: DiagnosticsViewModel = hiltViewMod
                 StatusPill(stringResource(text), color, live = false)
                 if (report.windowMs < DiagnosticsEngine.MIN_WINDOW_MS) {
                     Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.diag_collecting, "${report.windowMs / 1000} s"), style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
+                    Text(stringResource(R.string.diag_collecting, "${report.windowMs / 1000} " + stringResource(R.string.unit_s)), style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(progress = { (report.windowMs / DiagnosticsEngine.MIN_WINDOW_MS.toFloat()).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = p.accent, trackColor = p.surface3)
                 }
@@ -121,7 +127,11 @@ fun DiagnosticsScreen(onBack: () -> Unit, vm: DiagnosticsViewModel = hiltViewMod
                 Panel(Modifier.fillMaxWidth(), tone = 2) {
                     SectionLabel(stringResource(R.string.diag_recommendations))
                     report.recommendations.forEach { r ->
-                        Text("•  " + stringResource(r.text()), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 3.dp))
+                        Row(Modifier.padding(vertical = 4.dp)) {
+                            Icon(Icons.Rounded.CheckCircle, null, tint = p.accent, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text(stringResource(r.text()), style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
             }
@@ -139,10 +149,11 @@ private fun CheckRow(context: Context, c: CheckResult, p: Palette) {
         CheckStatus.INFO -> p.estimated
         CheckStatus.NOT_CHECKED -> p.textTertiary
     }
-    Panel(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+    Panel(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(c.id.title()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text(stringResource(c.status.label()), style = MaterialTheme.typography.labelLarge, color = color)
+            Spacer(Modifier.width(12.dp))
+            TrustTag(stringResource(c.status.label()), color)
         }
         val body = context.describe(c)
         if (body != null) {
@@ -151,7 +162,7 @@ private fun CheckRow(context: Context, c: CheckResult, p: Palette) {
         }
         if (c.status != CheckStatus.NOT_CHECKED) {
             Spacer(Modifier.height(8.dp))
-            Row { TrustTag(stringResource(c.confidence.label()), c.confidence.color(p)); Spacer(Modifier.width(0.dp)) }
+            Note(stringResource(c.confidence.label()) + ". " + stringResource(c.confidence.description()))
         }
     }
 }

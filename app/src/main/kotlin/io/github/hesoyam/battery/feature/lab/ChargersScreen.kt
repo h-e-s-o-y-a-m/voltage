@@ -57,9 +57,7 @@ fun ChargersScreen(onBack: () -> Unit, vm: ChargersViewModel = hiltViewModel()) 
         item(key = "intro") { Text(stringResource(R.string.ch_intro), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary) }
         if (state.loaded && state.stats.isEmpty()) {
             item(key = "empty") {
-                Panel(Modifier.fillMaxWidth()) {
-                    InfoState(Icons.Rounded.ElectricalServices, stringResource(R.string.ch_empty_title), stringResource(R.string.ch_empty_body))
-                }
+                InfoState(Icons.Rounded.ElectricalServices, stringResource(R.string.ch_empty_title), stringResource(R.string.ch_empty_body))
             }
         }
         state.stats.forEach { st ->

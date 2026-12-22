@@ -1,13 +1,19 @@
 package io.github.hesoyam.battery.ui
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -17,15 +23,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -37,6 +52,7 @@ import androidx.navigation.navArgument
 import io.github.hesoyam.battery.R
 import io.github.hesoyam.battery.data.settings.AppSettings
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
+import io.github.hesoyam.battery.designsystem.theme.Motion
 import io.github.hesoyam.battery.feature.diagnostics.DiagnosticsScreen
 import io.github.hesoyam.battery.feature.health.HealthScreen
 import io.github.hesoyam.battery.feature.lab.AnalyzerScreen
@@ -66,7 +82,6 @@ object Routes {
     const val ANALYZER = "analyzer"
     const val CHARGERS = "chargers"
     const val BACKGROUND = "background"
-    const val ONBOARDING = "onboarding"
     fun session(id: Long) = "session/$id"
     fun compare(a: Long, b: Long) = "compare/$a/$b"
 }
@@ -80,62 +95,98 @@ private val tabs = listOf(
     Tab(Routes.LAB, R.string.nav_lab, Icons.Rounded.Science),
 )
 
+private val tabRoutes = tabs.map { it.route }
+
 @Composable
 fun AppRoot(settings: AppSettings) {
+    // Onboarding is not a destination: finishing it swaps the whole tree, so "back" never returns to it.
+    Crossfade(settings.onboardingDone, Modifier.fillMaxSize().background(AppTheme.palette.background), Motion.enter(), label = "onboarding") { done ->
+        if (done) MainNavigation() else OnboardingScreen()
+    }
+}
+
+@Composable
+private fun MainNavigation() {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
-    val haptics = LocalHapticFeedback.current
-    val p = AppTheme.palette
-    Scaffold(
-        containerColor = p.background,
-        bottomBar = {
-            if (route in tabs.map { it.route }) {
-                NavigationBar(containerColor = p.surface1, tonalElevation = androidx.compose.ui.unit.Dp(0f)) {
-                    tabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = route == tab.route,
-                            onClick = {
-                                if (route != tab.route) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                nav.navigate(tab.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.label)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = p.background, indicatorColor = p.textPrimary,
-                                selectedTextColor = p.textPrimary, unselectedIconColor = p.textTertiary, unselectedTextColor = p.textTertiary,
-                            ),
-                        )
-                    }
+    var barHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
+    // The bar lies over the content instead of resizing it, so opening a detail screen does not re-lay
+    // out the screen that is animating away.
+    Box(Modifier.fillMaxSize()) {
+        AppNavHost(nav, barHeight)
+        AnimatedVisibility(
+            visible = route == null || route in tabRoutes,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically(Motion.enter()) { it } + fadeIn(Motion.enter()),
+            exit = slideOutVertically(Motion.exit()) { it } + fadeOut(Motion.exit()),
+        ) {
+            BottomBar(route, Modifier.onSizeChanged { barHeight = with(density) { it.height.toDp() } }) { tab ->
+                nav.navigate(tab) {
+                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
                 }
             }
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().background(p.background).padding(bottom = padding.calculateBottomPadding())) {
-            AppNavHost(nav, if (settings.onboardingDone) Routes.NOW else Routes.ONBOARDING, AppTheme.reduceMotion)
         }
     }
 }
 
 @Composable
-private fun AppNavHost(nav: NavHostController, start: String, reduceMotion: Boolean) {
+private fun BottomBar(route: String?, modifier: Modifier, onSelect: (String) -> Unit) {
+    val p = AppTheme.palette
+    val haptics = LocalHapticFeedback.current
+    NavigationBar(modifier, containerColor = p.surface1, tonalElevation = 0.dp) {
+        tabs.forEach { tab ->
+            NavigationBarItem(
+                selected = route == tab.route,
+                onClick = {
+                    if (route != tab.route) {
+                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                        onSelect(tab.route)
+                    }
+                },
+                icon = { Icon(tab.icon, contentDescription = null) },
+                label = { Text(stringResource(tab.label), maxLines = 1) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = p.accent, indicatorColor = p.accentDim,
+                    selectedTextColor = p.textPrimary, unselectedIconColor = p.textTertiary, unselectedTextColor = p.textTertiary,
+                ),
+            )
+        }
+    }
+}
+
+private typealias Scope = AnimatedContentTransitionScope<NavBackStackEntry>
+
+private val Scope.betweenTabs get() = initialState.destination.route in tabRoutes && targetState.destination.route in tabRoutes
+
+/** Tabs are peers and fade through; going deeper slides forward and back along one axis. */
+@Composable
+private fun AppNavHost(nav: NavHostController, barHeight: Dp) {
     val back: () -> Unit = { nav.popBackStack() }
+    val reduce = AppTheme.reduceMotion
+    fun Scope.enter(sign: Int): EnterTransition = when {
+        betweenTabs || reduce -> fadeIn(Motion.enter(Motion.MEDIUM, delayMs = 60))
+        else -> fadeIn(Motion.enter()) + slideInHorizontally(Motion.enter(Motion.LONG)) { sign * it / 8 }
+    }
+    fun Scope.exit(sign: Int): ExitTransition = when {
+        betweenTabs || reduce -> fadeOut(Motion.exit(90))
+        else -> fadeOut(Motion.exit()) + slideOutHorizontally(Motion.enter(Motion.LONG)) { sign * it / 8 }
+    }
     NavHost(
         navController = nav,
-        startDestination = start,
-        enterTransition = { if (reduceMotion) fadeIn() else fadeIn() + slideInHorizontally { it / 12 } },
-        exitTransition = { fadeOut() },
-        popEnterTransition = { fadeIn() },
-        popExitTransition = { if (reduceMotion) fadeOut() else fadeOut() + slideOutHorizontally { it / 12 } },
+        startDestination = Routes.NOW,
+        enterTransition = { enter(1) },
+        exitTransition = { exit(-1) },
+        popEnterTransition = { enter(-1) },
+        popExitTransition = { exit(1) },
     ) {
-        composable(Routes.ONBOARDING) {
-            OnboardingScreen(onDone = { nav.navigate(Routes.NOW) { popUpTo(Routes.ONBOARDING) { inclusive = true } } })
+        fun tab(route: String, content: @Composable () -> Unit) = composable(route) {
+            CompositionLocalProvider(LocalBottomBarHeight provides barHeight) { content() }
         }
-        composable(Routes.NOW) {
+        tab(Routes.NOW) {
             NowScreen(
                 onOpenLive = { nav.navigate(Routes.LIVE) },
                 onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) },
@@ -144,7 +195,7 @@ private fun AppNavHost(nav: NavHostController, start: String, reduceMotion: Bool
                 onOpenBackgroundHelp = { nav.navigate(Routes.BACKGROUND) },
             )
         }
-        composable(Routes.HISTORY) {
+        tab(Routes.HISTORY) {
             HistoryScreen(
                 onOpenSession = { nav.navigate(Routes.session(it)) },
                 onCompare = { a, b -> nav.navigate(Routes.compare(a, b)) },
@@ -152,8 +203,8 @@ private fun AppNavHost(nav: NavHostController, start: String, reduceMotion: Bool
                 onOpenChargers = { nav.navigate(Routes.CHARGERS) },
             )
         }
-        composable(Routes.HEALTH) { HealthScreen(onOpenSettings = { nav.navigate(Routes.SETTINGS) }) }
-        composable(Routes.LAB) {
+        tab(Routes.HEALTH) { HealthScreen(onOpenSettings = { nav.navigate(Routes.SETTINGS) }) }
+        tab(Routes.LAB) {
             LabScreen(
                 onOpenDevice = { nav.navigate(Routes.DEVICE) },
                 onOpenAnalyzer = { nav.navigate(Routes.ANALYZER) },

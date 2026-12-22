@@ -16,15 +16,18 @@ import io.github.hesoyam.battery.model.BatterySample
 import io.github.hesoyam.battery.model.CapacityEstimate
 import io.github.hesoyam.battery.model.ChargerProfile
 import io.github.hesoyam.battery.model.ChargingSession
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 data class HistoryUiState(
     val loaded: Boolean = false,
@@ -50,7 +53,7 @@ class HistoryViewModel @Inject constructor(history: HistoryRepository, settings:
             selecting = sel != null,
             tempThreshold = s.statsTempThresholdC,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
 
     fun toggleSelecting() { selection.value = if (selection.value == null) emptySet() else null }
 
@@ -87,7 +90,7 @@ class SessionDetailViewModel @Inject constructor(
         history.session(id), history.samples(id), history.capacityEstimates(), history.chargers(), settings.settings,
     ) { s, samples, estimates, chargers, st ->
         SessionUiState(true, s, samples, PowerCurveAnalyzer.byLevel(samples), estimates.firstOrNull { it.sessionId == id }, chargers, st.statsTempThresholdC)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SessionUiState())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SessionUiState())
 
     fun delete(onDone: () -> Unit) = viewModelScope.launch { history.deleteSession(id); onDone() }
 
@@ -99,10 +102,23 @@ class SessionDetailViewModel @Inject constructor(
         history.setCharger(id, pid)
     }
 
-    fun setNote(note: String) = viewModelScope.launch { history.setNote(id, note) }
+    /** Latest typed text; a single collector writes it, so quick edits are saved in order. */
+    private val note = MutableStateFlow<String?>(null)
 
-    fun exportSamples(context: android.content.Context, uri: Uri) = viewModelScope.launch {
-        withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { export.writeSamplesCsv(it, id) } }
+    init { viewModelScope.launch { note.filterNotNull().collect { history.setNote(id, it) } } }
+
+    fun setNote(text: String) { note.value = text }
+
+    fun exportSamples(context: android.content.Context, uri: Uri, onResult: (Boolean) -> Unit) = viewModelScope.launch {
+        val ok = try {
+            withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { export.writeSamplesCsv(it, id) } ?: error("no stream") }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+        onResult(ok)
     }
 }
 
@@ -114,5 +130,5 @@ class CompareViewModel @Inject constructor(saved: SavedStateHandle, history: His
     private val b: Long = saved.get<Long>("b") ?: 0
     val state: StateFlow<CompareUiState> = combine(history.session(a), history.session(b), history.samples(a), history.samples(b)) { sa, sb, la, lb ->
         CompareUiState(if (sa != null && sb != null) HistoryAnalytics.compare(sa, sb) else null, la, lb, true)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CompareUiState())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CompareUiState())
 }

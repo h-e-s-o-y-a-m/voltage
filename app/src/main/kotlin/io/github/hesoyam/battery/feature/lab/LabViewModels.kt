@@ -18,12 +18,14 @@ import io.github.hesoyam.battery.monitor.HistoryModel
 import io.github.hesoyam.battery.monitor.LiveTelemetry
 import io.github.hesoyam.battery.privileged.PrivilegedValue
 import io.github.hesoyam.battery.privileged.ShizukuManager
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class LabUiState(
     val reading: BatteryReading? = null,
@@ -47,7 +49,7 @@ class LabViewModel @Inject constructor(
         telemetry.latest, capabilities.capabilities, combine(shizuku.state, shizuku.values) { s, v -> s to v }, settings.settings, analytics.designCapacity,
     ) { r, c, (ss, values), s, d ->
         LabUiState(r, c, capabilities.oemAdapter, ss, values, s, d)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LabUiState())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LabUiState())
 
     init { shizuku.refreshState() }
 
@@ -75,7 +77,7 @@ data class ChargersUiState(val stats: List<HistoryAnalytics.ChargerStats> = empt
 class ChargersViewModel @Inject constructor(private val history: HistoryRepository) : ViewModel() {
     val state: StateFlow<ChargersUiState> = combine(history.sessions(), history.chargers()) { s, c ->
         ChargersUiState(HistoryAnalytics.byCharger(s, c), true)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChargersUiState())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChargersUiState())
 
     fun add(name: String) = viewModelScope.launch { if (name.isNotBlank()) history.addCharger(name) }
     fun rename(p: ChargerProfile, name: String) = viewModelScope.launch { if (name.isNotBlank()) history.renameCharger(p.id, name) }

@@ -24,7 +24,8 @@ ACTION_BATTERY_CHANGED + BatteryManager ──► BatteryReader ──► RawBat
                                                                   │
          ┌─────────────────────────────┬──────────────────────────┼──────────────────┐
          ▼                             ▼                          ▼                  ▼
-   LiveTelemetry            SessionRecorderService          SnapshotWorker        Widgets
+   LiveTelemetry            SessionRecorderService          SnapshotWorker,       Widgets
+         │                             │                    ChargingWorker
          │                             │                          │
          ▼                             ▼                          ▼
    Now, Live monitor,        SessionRecorder ──► Room ◄── session repair, discharge history
@@ -37,10 +38,15 @@ ACTION_BATTERY_CHANGED + BatteryManager ──► BatteryReader ──► RawBat
 
 | Mechanism | When | Rate | Notes |
 |---|---|---|---|
-| `PowerConnectionReceiver` | Plug, unplug, boot, app update | Event | Opens and closes sessions without detailed samples. Starts detailed recording if it is on. |
+| `PowerConnectionReceiver` | Plug, unplug, boot, app update | Event | Opens and closes sessions without detailed samples. Starts detailed recording if it is on. Registered in the manifest and, while the process is alive, at runtime. |
+| `ChargingWorker` | Every 15 min while Android reports the battery as charging | One reading | Opens a session if the plug event did not arrive and starts detailed recording if it is on. Adds the reading to a session that is already open. |
 | `SessionRecorderService` | Charging with detailed recording on | 5 s (1 s with high resolution) | Foreground service of type `specialUse`. Optional partial wake lock while on a charger, 12 h safety limit. Also raises alerts. |
 | `SnapshotWorker` | Every 30 min while background snapshots are on (default) | One reading | Discharge history, session repair after missed broadcasts, widget refresh, deletes discharge samples older than 60 days. |
 | `LiveTelemetry` | A screen that needs it is visible | 1 s | Reference-counted; stops when no screen needs it. |
+
+Android does not deliver plug and unplug events to manifest receivers of background apps: they are not on the list of [broadcast exceptions](https://developer.android.com/develop/background-work/background-tasks/broadcasts/broadcast-exceptions). The runtime receiver works only while the process is alive, and Android can hold events back from a cached process. `ChargingWorker` covers this gap, but it can start late because Android batches background jobs, and vendor limits can block it: in a test with simulated charging on an Honor BVL-N49 with default settings, no session was opened while the app was in the background. The Background work screen leads to the settings that lift these limits.
+
+If the charger is removed unnoticed, the session is closed at its last sample the next time the app checks the battery (Now screen, `SnapshotWorker`, boot or app update). If a charger is connected again before that check, both charges end up in one session.
 
 Sessions reconnected within 30 s are merged. If Android blocks starting the service from the background, the app records that and asks the user to open it while charging.
 

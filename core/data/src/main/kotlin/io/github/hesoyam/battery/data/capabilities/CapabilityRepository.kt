@@ -1,6 +1,7 @@
 package io.github.hesoyam.battery.data.capabilities
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import android.os.BatteryManager
 import android.os.Build
 import android.os.SystemClock
@@ -52,6 +53,7 @@ class CapabilityRepository @Inject constructor(
 
     private val unpluggedRaw = ArrayDeque<Long>()
     private val anyRaw = ArrayDeque<Long>()
+    private val averageRaw = ArrayDeque<Long>()
     private var lastLearnElapsed = 0L
 
     val oemAdapter get() = adapter
@@ -74,6 +76,7 @@ class CapabilityRepository @Inject constructor(
     suspend fun reprobe(): DeviceCapabilities = mutex.withLock {
         unpluggedRaw.clear()
         anyRaw.clear()
+        averageRaw.clear()
         probeLocked()
         _capabilities.value
     }
@@ -144,6 +147,16 @@ class CapabilityRepository @Inject constructor(
      * not count as independent evidence.
      */
     suspend fun learn(raw: RawBatteryReading) {
+        // Readings arrive from several coroutines. While a probe holds the lock there is nothing to add.
+        if (!mutex.tryLock()) return
+        try {
+            learnLocked(raw)
+        } finally {
+            mutex.unlock()
+        }
+    }
+
+    private suspend fun learnLocked(raw: RawBatteryReading) {
         val now = SystemClock.elapsedRealtime()
         if (now - lastLearnElapsed < LEARN_SPACING_MS) return
         lastLearnElapsed = now
@@ -156,8 +169,19 @@ class CapabilityRepository @Inject constructor(
             unpluggedRaw.addLast(raw.currentNow)
             if (unpluggedRaw.size > 60) unpluggedRaw.removeFirst()
         }
+        if (!CurrentNormalizer.isUnsupportedSentinel(raw.currentAverage) && raw.currentAverage != 0L) {
+            averageRaw.addLast(raw.currentAverage)
+            if (averageRaw.size > 60) averageRaw.removeFirst()
+        }
         val caps = _capabilities.value
         var updated = caps
+        // Gauges that refresh slower than the probe look static in it. A change proves they are live.
+        if (caps.currentNow == MetricSupport.STATIC_VALUE && anyRaw.distinct().size > 1) {
+            updated = updated.copy(currentNow = MetricSupport.SUPPORTED)
+        }
+        if (caps.currentAverage == MetricSupport.STATIC_VALUE && averageRaw.distinct().size > 1) {
+            updated = updated.copy(currentAverage = MetricSupport.SUPPORTED)
+        }
         // A non-zero current proves the property works even if the first probe saw only zeros.
         if (caps.currentNow == MetricSupport.UNTESTED || caps.currentNow == MetricSupport.UNSUPPORTED) {
             updated = updated.copy(currentNow = MetricSupport.SUPPORTED)
@@ -173,13 +197,16 @@ class CapabilityRepository @Inject constructor(
                 updated = updated.copy(currentUnit = unit.unit, currentUnitConfidence = if (anyRaw.size >= 30) Confidence.CONFIRMED else Confidence.ESTIMATED)
             }
         }
-        if (updated != caps) mutex.withLock { save(updated) }
+        if (updated != caps) save(updated)
     }
 
     private suspend fun save(caps: DeviceCapabilities) {
         _capabilities.value = caps
         context.capabilityStore.edit { it[KEY] = json.encodeToString(DeviceCapabilities.serializer(), caps) }
     }
+
+    @VisibleForTesting
+    internal suspend fun replaceForTest(caps: DeviceCapabilities) = save(caps)
 
     private fun isIdle(r: RawBatteryReading): Boolean =
         r.plugged > 0 && (r.status == BatteryManager.BATTERY_STATUS_FULL || r.status == BatteryManager.BATTERY_STATUS_NOT_CHARGING || r.level >= 99)

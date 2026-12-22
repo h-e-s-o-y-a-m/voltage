@@ -67,7 +67,7 @@ dev_max_charger_voltage	Charger max voltage (advertised)	Макс. напряж�
 dev_charge_time	Android time-to-full	Время до полной (Android)
 # Analyzer
 an_title	Power analyzer	Анализатор мощности
-an_intro	How battery-side power depends on charge level and temperature across your recorded sessions. Bars are medians, the faint cap is the 90th percentile.	Как мощность на стороне батареи зависит от уровня заряда и температуры по всем записанным сессиям. Столбцы — медиана, бледная часть — 90-й процентиль.
+an_intro	How battery-side power depends on charge level and temperature across your recent charging sessions. Bars are medians, the faint cap is the 90th percentile.	Как мощность на стороне батареи зависит от уровня заряда и температуры по последним сессиям зарядки. Столбцы — медиана, бледная часть — 90-й процентиль.
 an_by_level	Power by charge level	Мощность по уровню заряда
 an_by_temp	Power by battery temperature	Мощность по температуре батареи
 an_samples	Based on %1$s samples	По %1$s замерам

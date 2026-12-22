@@ -26,7 +26,7 @@ theme_dark	Dark	Тёмная
 theme_light	Light	Светлая
 set_keep_screen	Keep screen on in live monitor	Не гасить экран в мониторе
 set_calibration	Measurement calibration	Калибровка измерений
-set_design_capacity	Design capacity	Паспортная ёмкость
+set_design_capacity	Design capacity	Заводская ёмкость
 set_design_capacity_body	Used for health. Leave empty to use the value reported by the system.	Нужна для расчёта здоровья. Оставьте пустым, чтобы брать значение из системы.
 set_design_capacity_hint	mAh	мА·ч
 set_design_capacity_invalid	Enter a value between 1000 and 20000	Введите число от 1000 до 20000
@@ -56,10 +56,10 @@ set_privacy_body	The app has no internet permission. History stays on this phone
 set_version	Version	Версия
 # Background
 bg_title	Background work	Работа в фоне
-bg_intro	Android and vendor skins may stop the recorder to save battery. These settings keep sessions complete.	Android и оболочки производителей могут останавливать запись ради экономии. Эти настройки помогают не терять сессии.
+bg_intro	While the app is closed, Android and vendor skins may not tell it that a charger was connected, or may stop the recorder. These settings help it record without being opened.	Когда приложение закрыто, Android и оболочки производителей могут не сообщить ему о подключении зарядки или остановить запись. Эти настройки помогают вести запись, даже если приложение не открывать.
 bg_optimization	Battery optimisation	Оптимизация батареи
-bg_optimization_on	Optimised: Android may delay background work	Включена: Android может откладывать фоновую работу
-bg_optimization_off	Not optimised: background work runs on time	Выключена: фоновая работа идёт вовремя
+bg_optimization_on	On: may miss a charger	Включена: может пропустить зарядку
+bg_optimization_off	Off for this app	Отключена для приложения
 bg_optimization_request	Turn off for this app	Отключить для приложения
 bg_vendor	Vendor settings	Настройки производителя
 bg_vendor_body	%1$s adds its own limits. Allow auto-launch and background activity for this app.	У %1$s свои ограничения. Разрешите приложению автозапуск и работу в фоне.
@@ -69,7 +69,7 @@ bg_vendor_none	No extra vendor limits are known for this device.	Для этог
 bg_blocked	The last time the charger was connected, Android did not let the recorder start in the background. Open the app while charging, or turn off battery optimisation.	При последнем подключении зарядки Android не дал запустить запись в фоне. Откройте приложение во время зарядки или отключите оптимизацию батареи.
 # Onboarding
 onb_title	Real charging data, honestly labelled	Реальные данные о зарядке — с честными пометками
-onb_body	Every number shows where it came from and how sure we are. If the phone does not report something, you will see “Not available” instead of a made-up value.	У каждого числа видно, откуда оно и насколько ему можно доверять. Если телефон чего-то не сообщает, вы увидите «Нет данных», а не выдуманное значение.
+onb_body	Every number shows where it came from and how sure we are. If the phone does not report something, you will see “Not available” instead of a made-up value.	У каждого числа видно, откуда оно и насколько ему можно доверять. Если телефон чего-то не сообщает, вы увидите «Недоступно», а не выдуманное значение.
 onb_battery_side	Power is measured on the battery side	Мощность меряется на стороне батареи
 onb_battery_side_body	Android reports current into the battery, not charger output. Charger input power needs a USB-C meter or root-level access.	Android сообщает ток в батарею, а не выход зарядного. Входная мощность зарядки доступна только с USB-C тестером или привилегированным доступом.
 onb_probe	Checking what this phone reports…	Проверяем, что сообщает телефон…

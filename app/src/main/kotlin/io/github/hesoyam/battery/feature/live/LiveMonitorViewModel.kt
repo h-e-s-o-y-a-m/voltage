@@ -13,6 +13,8 @@ import io.github.hesoyam.battery.monitor.AnalyticsRepository
 import io.github.hesoyam.battery.monitor.LiveAnalysis
 import io.github.hesoyam.battery.monitor.LiveResult
 import io.github.hesoyam.battery.monitor.LiveTelemetry
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,9 +22,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 enum class LiveRange(val ms: Long?) { M1(60_000), M5(300_000), M15(900_000), H1(3_600_000), SESSION(null) }
 
@@ -72,7 +74,7 @@ class LiveMonitorViewModel @Inject constructor(
             session = session,
             keepScreenOn = s.keepScreenOnLive,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveUiState())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveUiState())
 
     private fun merge(db: List<BatterySample>, mem: List<BatterySample>): List<BatterySample> {
         val lastDb = db.lastOrNull()?.timestamp ?: Long.MIN_VALUE

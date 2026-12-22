@@ -1,28 +1,27 @@
 package io.github.hesoyam.battery.designsystem.chart
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
+import kotlin.math.ceil
 
 @Immutable
 data class Bin(val label: String, val value: Double, val upper: Double? = null)
@@ -42,38 +41,49 @@ fun BinChart(
 ) {
     val p = AppTheme.palette
     val measurer = rememberTextMeasurer()
-    val reduce = AppTheme.reduceMotion
-    val grow = remember { Animatable(if (reduce) 1f else 0f) }
-    LaunchedEffect(bins) { if (!reduce) { grow.snapTo(0f); grow.animateTo(1f, tween(500)) } }
-    val labelStyle = TextStyle(color = p.textTertiary, fontSize = 10.sp, fontFeatureSettings = "tnum")
-    Canvas(modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
-        if (bins.isEmpty()) return@Canvas
-        val bottom = 16.dp.toPx()
-        val top = 14.dp.toPx()
-        val h = size.height - bottom - top
-        val max = bins.maxOf { it.upper ?: it.value }.takeIf { it > 0 } ?: 1.0
-        val slot = size.width / bins.size
-        val barW = (slot * 0.62f).coerceAtMost(28.dp.toPx())
-        bins.forEachIndexed { i, b ->
-            val cx = slot * i + slot / 2
-            b.upper?.let { u ->
-                val uh = (u / max * h * grow.value).toFloat()
-                drawRoundRect(color.copy(alpha = 0.14f), Offset(cx - barW / 2, top + h - uh), Size(barW, uh), CornerRadius(4.dp.toPx()))
+    val axisStyle = AppTheme.numbers.axis.copy(color = p.textTertiary)
+    val grow = rememberReveal(bins.isNotEmpty())
+    Spacer(
+        modifier.fillMaxWidth().height(height).semantics { contentDescription = description }.drawWithCache {
+            if (bins.isEmpty()) return@drawWithCache onDrawBehind { }
+            val axis = niceAxis(bins.map { it.upper ?: it.value }, 0.0)
+            val ticks = axis.ticks.map { it to measurer.measure(valueFormatter(it), axisStyle) }
+            val labels = bins.map { measurer.measure(it.label, axisStyle) }
+            val lineHeight = labels.maxOf { it.size.height }.toFloat()
+            val top = lineHeight + 4.dp.toPx()
+            val h = (size.height - top - lineHeight - 6.dp.toPx()).coerceAtLeast(1f)
+            val base = top + h
+            fun yOf(v: Double) = base - ((v - axis.min) / (axis.max - axis.min) * h).toFloat()
+
+            // Bars start after the tick labels so the two never overlap.
+            val left = ticks.maxOf { it.second.size.width } + 8.dp.toPx()
+            val slot = (size.width - left) / bins.size
+            val barW = (slot * 0.68f).coerceAtMost(28.dp.toPx())
+            val radius = CornerRadius((barW / 3).coerceAtMost(5.dp.toPx()))
+            fun bar(cx: Float, v: Double) = RoundRect(Rect(cx - barW / 2, yOf(v), cx + barW / 2, base), topLeft = radius, topRight = radius)
+            val medians = Path()
+            val uppers = Path()
+            bins.forEachIndexed { i, b ->
+                val cx = left + slot * (i + 0.5f)
+                b.upper?.let { uppers.addRoundRect(bar(cx, it)) }
+                medians.addRoundRect(bar(cx, b.value))
             }
-            val bh = (b.value / max * h * grow.value).toFloat()
-            drawRoundRect(color, Offset(cx - barW / 2, top + h - bh), Size(barW, bh), CornerRadius(4.dp.toPx()))
-            val step = when {
-                bins.size > 14 -> 4
-                bins.size > 8 -> 2
-                else -> 1
+            val every = ceil((labels.maxOf { it.size.width } + 6.dp.toPx()) / slot).toInt().coerceAtLeast(1)
+
+            onDrawBehind {
+                ticks.forEach { (v, l) ->
+                    val y = yOf(v)
+                    drawLine(p.chartGrid, Offset(left, y), Offset(size.width, y), 1.dp.toPx())
+                    drawText(l, topLeft = Offset(0f, y - l.size.height / 2))
+                }
+                scale(1f, grow.value, Offset(0f, base)) {
+                    drawPath(uppers, color, alpha = 0.18f)
+                    drawPath(medians, color)
+                }
+                labels.forEachIndexed { i, l ->
+                    if (i % every == 0) drawText(l, topLeft = Offset(left + slot * (i + 0.5f) - l.size.width / 2, size.height - l.size.height))
+                }
             }
-            if (i % step == 0) {
-                val l = measurer.measure(b.label, labelStyle)
-                drawText(l, topLeft = Offset(cx - l.size.width / 2, size.height - l.size.height))
-            }
-        }
-        val maxText = valueFormatter(max)
-        drawText(measurer, maxText, Offset(0f, 0f), labelStyle)
-        drawLine(p.chartGrid, Offset(0f, top + h), Offset(size.width, top + h), 1f)
-    }
+        },
+    )
 }

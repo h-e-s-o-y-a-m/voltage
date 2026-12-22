@@ -32,9 +32,9 @@ object PowerCurveAnalyzer {
             val sorted = samples.sortedBy { it.timestamp }
             var bandStart: BatterySample? = null
             for (s in sorted) {
-                if (s.levelPercent >= 100) break
                 val start = bandStart
                 if (start == null) {
+                    if (s.levelPercent >= 100) break
                     if (s.levelPercent % LEVEL_BIN == 0) bandStart = s
                     continue
                 }
@@ -45,6 +45,8 @@ object PowerCurveAnalyzer {
                     }
                     bandStart = if (s.levelPercent % LEVEL_BIN == 0) s else null
                 }
+                // The first sample at 100 % closes the last band; the time held at 100 % is not charging.
+                if (s.levelPercent >= 100) break
             }
         }
         return durations.filterValues { it.size >= 2 }.mapValues { (_, v) -> v.sorted()[v.size / 2] }

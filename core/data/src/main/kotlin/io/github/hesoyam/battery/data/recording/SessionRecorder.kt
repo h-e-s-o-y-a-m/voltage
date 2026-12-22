@@ -35,7 +35,18 @@ class SessionRecorder @Inject constructor(
     private val capacityEstimator = CapacityEstimator()
 
     /** Opens (or resumes) the session for a newly connected power source. Returns its id. */
-    suspend fun onPlugged(sample: BatterySample, quality: RecordingQuality): Long = mutex.withLock {
+    suspend fun onPlugged(sample: BatterySample, quality: RecordingQuality): Long = mutex.withLock { openLocked(sample, quality) }
+
+    /**
+     * Returns [sessionId] while that session exists. If the user deleted it (or restored a backup)
+     * in the middle of a charge, opens a new one so the recorder can carry on. A session that is
+     * merely closed is left alone: its charger was unplugged.
+     */
+    suspend fun ensureSession(sessionId: Long, sample: BatterySample): Long = mutex.withLock {
+        if (db.sessions().get(sessionId) != null) sessionId else openLocked(sample, RecordingQuality.DETAILED)
+    }
+
+    private suspend fun openLocked(sample: BatterySample, quality: RecordingQuality): Long {
         flushLocked()
         val last = db.sessions().latest()
         val decision = policy.onPlugged(sample.timestamp, sample.powerSource, last?.let { SessionBoundaryPolicy.LastSession(it.id, it.endTime, PowerSource.valueOf(it.powerSource)) })
@@ -51,7 +62,7 @@ class SessionRecorder @Inject constructor(
         buffer += sample
         bufferSessionId = id
         flushLocked()
-        id
+        return id
     }
 
     /** Marks the open session as detailed (the recorder started after the plug event). */
@@ -72,6 +83,12 @@ class SessionRecorder @Inject constructor(
     private suspend fun flushLocked() {
         if (buffer.isEmpty()) return
         val sid = bufferSessionId
+        if (sid != null && db.sessions().get(sid) == null) {
+            // The session was deleted while it was being recorded; its samples have no owner.
+            buffer.clear()
+            bufferSessionId = null
+            return
+        }
         val entities = buffer.map { it.toEntity(sid) }
         db.samples().insertAll(entities)
         lastFlush = buffer.last().timestamp
@@ -131,8 +148,9 @@ class SessionRecorder @Inject constructor(
     private suspend fun withStats(s: SessionEntity, samples: List<BatterySample>, end: Long, endLevel: Int): SessionEntity {
         val threshold = settings.current().statsTempThresholdC
         val st = SessionStatsCalculator.calculate(samples, s.startTime, end, s.startLevel, endLevel, threshold)
-        val counterUsed = samples.count { it.chargeCounterMah != null } >= 2 && st.chargeMah != null &&
-            samples.first { it.chargeCounterMah != null }.chargeCounterMah != samples.last { it.chargeCounterMah != null }.chargeCounterMah
+        // Same rule as SessionStatsCalculator: the counter only counts if it rose.
+        val counters = samples.mapNotNull { it.chargeCounterMah }
+        val counterUsed = st.chargeMah != null && counters.size >= 2 && counters.last() > counters.first()
         return s.copy(
             endTime = end,
             endLevel = endLevel,

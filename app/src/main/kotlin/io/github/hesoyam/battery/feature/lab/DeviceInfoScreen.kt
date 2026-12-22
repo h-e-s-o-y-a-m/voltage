@@ -60,7 +60,7 @@ fun DeviceInfoScreen(onBack: () -> Unit, vm: LabViewModel = hiltViewModel()) {
                 Row(stringResource(R.string.dev_technology), snap.technology) { it }
                 KeyValueRow(
                     stringResource(R.string.dev_capacity),
-                    state.design?.let { "${it.mah} ${Fmt.u.mah}" } ?: stringResource(R.string.not_available),
+                    state.design?.let { "${Fmt.mah(it.mah.toDouble())} ${Fmt.u.mah}" } ?: stringResource(R.string.not_available),
                     detail = state.design?.let { stringResource(it.source.label()) },
                 )
                 Hairline()

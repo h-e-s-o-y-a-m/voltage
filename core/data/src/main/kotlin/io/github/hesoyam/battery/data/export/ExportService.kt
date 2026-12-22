@@ -90,8 +90,11 @@ class ExportService @Inject constructor(private val db: AppDatabase) {
             db.sessions().deleteAll()
             db.chargers().deleteAll()
             val chargerIds = backup.chargers.zip(db.chargers().insertAll(backup.chargers.map { it.copy(id = 0) })).associate { (old, new) -> old.id to new }
+            // A session that was ongoing when the backup was made ended there; left open, the next
+            // charge would be appended to it.
+            val lastSample = backup.samples.groupBy { it.sessionId }.mapValues { (_, l) -> l.maxOf { it.timestamp } }
             val sessionIds = backup.sessions.zip(
-                db.sessions().insertAll(backup.sessions.map { it.copy(id = 0, chargerProfileId = it.chargerProfileId?.let(chargerIds::get)) }),
+                db.sessions().insertAll(backup.sessions.map { it.copy(id = 0, endTime = it.endTime ?: lastSample[it.id] ?: it.startTime, chargerProfileId = it.chargerProfileId?.let(chargerIds::get)) }),
             ).associate { (old, new) -> old.id to new }
             backup.samples.chunked(500).forEach { chunk ->
                 db.samples().insertAll(chunk.map { it.copy(id = 0, sessionId = it.sessionId?.let(sessionIds::get)) })

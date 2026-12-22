@@ -34,11 +34,15 @@ object Fmt {
     }
 
     private fun locale(): Locale = Locale.getDefault()
-    fun d(v: Double, decimals: Int): String = String.format(locale(), "%.${decimals}f", v)
+    /** A real minus sign is as wide as a digit; "-0,0" is shown as zero. */
+    private fun sign(text: String): String = if (text.startsWith("-")) text.drop(1).let { t -> if (t.any { it.isDigit() && it != '0' }) "\u2212$t" else t } else text
+    fun d(v: Double, decimals: Int): String = sign(String.format(locale(), "%.${decimals}f", v))
     fun watts(w: Double): String = d(w, if (abs(w) < 10) 2 else 1)
     fun volts(mv: Int): String = d(mv / 1000.0, 2)
-    fun ma(ma: Int): String = String.format(locale(), "%,d", ma)
+    fun ma(ma: Int): String = sign(String.format(locale(), "%,d", ma))
     fun temp(c: Double): String = d(c, 1)
+    /** Axis ticks: only as many decimals as the value needs. */
+    fun tick(v: Double): String = d(v, if (abs(v % 1.0) < 1e-6) 0 else if (abs(v * 10 % 1.0) < 1e-6) 1 else 2)
     fun pct(p: Int): String = p.toString()
     fun mah(v: Double): String = String.format(locale(), "%,.0f", v)
     fun signed(v: Double, decimals: Int): String = (if (v > 0) "+" else "") + d(v, decimals)
@@ -50,6 +54,7 @@ object Fmt {
 fun Context.duration(ms: Long): String {
     val totalMin = ms / 60_000
     return when {
+        ms <= 0 -> getString(R.string.duration_m, 0)
         ms < 60_000 -> getString(R.string.duration_less_minute)
         totalMin < 60 -> getString(R.string.duration_m, totalMin.toInt())
         else -> getString(R.string.duration_hm, (totalMin / 60).toInt(), (totalMin % 60).toInt())

@@ -5,6 +5,8 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
 import io.github.hesoyam.battery.notifications.Notifier
+import io.github.hesoyam.battery.receiver.PowerConnectionReceiver
+import io.github.hesoyam.battery.work.ChargingWorker
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -20,5 +22,7 @@ class App : Application(), Configuration.Provider {
         super.onCreate()
         io.github.hesoyam.battery.ui.Fmt.init(this)
         notifier.createChannels()
+        PowerConnectionReceiver.registerAtRuntime(this)
+        ChargingWorker.schedule(this)
     }
 }

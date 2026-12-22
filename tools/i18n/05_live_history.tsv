@@ -10,6 +10,8 @@ live_current	Battery current	Ток батареи
 live_voltage	Battery voltage	Напряжение батареи
 live_temperature	Temperature	Температура
 live_level	Charge level	Уровень заряда
+live_level_change	Δ charge	Δ заряда
+live_temp_change	Δ temperature	Δ температуры
 live_max	Max	Макс
 live_avg	Average	Среднее
 live_min	Min	Мин
@@ -26,7 +28,8 @@ live_input_unavailable	Android does not expose charger input power, so only batt
 # History
 history_title	History	История
 history_empty_title	No charging sessions yet	Сессий зарядки пока нет
-history_empty_body	Plug in a charger. Every connection is saved as a session, with details if detailed recording is on.	Подключите зарядное. Каждое подключение сохраняется как сессия — с подробностями, если включена подробная запись.
+history_empty_body	Plug in a charger, and the charge is saved as a session. To record while the app is closed, allow it to work in the background: Settings → Keep recording reliable.	Подключите зарядное, и зарядка сохранится как сессия. Чтобы запись шла при закрытом приложении, разрешите ему работу в фоне: «Настройки → Чтобы запись не прерывалась».
+history_list	Sessions	Сессии
 history_summary	Summary	Итоги
 history_sessions_count	Sessions	Сессий
 history_fastest	Fastest	Самая быстрая

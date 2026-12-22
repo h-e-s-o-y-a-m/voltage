@@ -22,6 +22,7 @@
     <string name="unit_mah">мА·ч</string>
     <string name="unit_wh">Вт·ч</string>
     <string name="unit_c">°C</string>
+    <string name="unit_s">с</string>
     <string name="unit_pct_h" formatted="false">%/ч</string>
     <string name="duration_hm">%1$d ч %2$d мин</string>
     <string name="duration_m">%1$d мин</string>
@@ -134,6 +135,7 @@
     <string name="now_current">Ток батареи</string>
     <string name="now_temperature">Температура</string>
     <string name="now_rate">Скорость заряда</string>
+    <string name="now_rate_out">Скорость разряда</string>
     <string name="now_full_in">До полной %1$s</string>
     <string name="now_empty_in">Осталось около %1$s</string>
     <string name="now_eta_system">Оценка Android</string>
@@ -176,6 +178,8 @@
     <string name="live_voltage">Напряжение батареи</string>
     <string name="live_temperature">Температура</string>
     <string name="live_level">Уровень заряда</string>
+    <string name="live_level_change">Δ заряда</string>
+    <string name="live_temp_change">Δ температуры</string>
     <string name="live_max">Макс</string>
     <string name="live_avg">Среднее</string>
     <string name="live_min">Мин</string>
@@ -191,7 +195,8 @@
     <string name="live_input_unavailable">Android не сообщает мощность на входе зарядного, поэтому показывается мощность на стороне батареи. Для мощности на входе нужен USB-C тестер.</string>
     <string name="history_title">История</string>
     <string name="history_empty_title">Сессий зарядки пока нет</string>
-    <string name="history_empty_body">Подключите зарядное. Каждое подключение сохраняется как сессия — с подробностями, если включена подробная запись.</string>
+    <string name="history_empty_body">Подключите зарядное, и зарядка сохранится как сессия. Чтобы запись шла при закрытом приложении, разрешите ему работу в фоне: «Настройки → Чтобы запись не прерывалась».</string>
+    <string name="history_list">Сессии</string>
     <string name="history_summary">Итоги</string>
     <string name="history_sessions_count">Сессий</string>
     <string name="history_fastest">Самая быстрая</string>
@@ -397,7 +402,7 @@
     <string name="dev_max_charger_voltage">Макс. напряжение зарядного (заявленное)</string>
     <string name="dev_charge_time">Время до полной (Android)</string>
     <string name="an_title">Анализатор мощности</string>
-    <string name="an_intro">Как мощность на стороне батареи зависит от уровня заряда и температуры по всем записанным сессиям. Столбцы — медиана, бледная часть — 90-й процентиль.</string>
+    <string name="an_intro">Как мощность на стороне батареи зависит от уровня заряда и температуры по последним сессиям зарядки. Столбцы — медиана, бледная часть — 90-й процентиль.</string>
     <string name="an_by_level">Мощность по уровню заряда</string>
     <string name="an_by_temp">Мощность по температуре батареи</string>
     <string name="an_samples">По %1$s замерам</string>
@@ -446,7 +451,7 @@
     <string name="theme_light">Светлая</string>
     <string name="set_keep_screen">Не гасить экран в мониторе</string>
     <string name="set_calibration">Калибровка измерений</string>
-    <string name="set_design_capacity">Паспортная ёмкость</string>
+    <string name="set_design_capacity">Заводская ёмкость</string>
     <string name="set_design_capacity_body">Нужна для расчёта здоровья. Оставьте пустым, чтобы брать значение из системы.</string>
     <string name="set_design_capacity_hint">мА·ч</string>
     <string name="set_design_capacity_invalid">Введите число от 1000 до 20000</string>
@@ -475,10 +480,10 @@
     <string name="set_privacy_body">У приложения нет доступа в интернет. История хранится только на телефоне и не попадает в облачную копию; наружу уходят только файлы, которые вы экспортируете сами.</string>
     <string name="set_version">Версия</string>
     <string name="bg_title">Работа в фоне</string>
-    <string name="bg_intro">Android и оболочки производителей могут останавливать запись ради экономии. Эти настройки помогают не терять сессии.</string>
+    <string name="bg_intro">Когда приложение закрыто, Android и оболочки производителей могут не сообщить ему о подключении зарядки или остановить запись. Эти настройки помогают вести запись, даже если приложение не открывать.</string>
     <string name="bg_optimization">Оптимизация батареи</string>
-    <string name="bg_optimization_on">Включена: Android может откладывать фоновую работу</string>
-    <string name="bg_optimization_off">Выключена: фоновая работа идёт вовремя</string>
+    <string name="bg_optimization_on">Включена: может пропустить зарядку</string>
+    <string name="bg_optimization_off">Отключена для приложения</string>
     <string name="bg_optimization_request">Отключить для приложения</string>
     <string name="bg_vendor">Настройки производителя</string>
     <string name="bg_vendor_body">У %1$s свои ограничения. Разрешите приложению автозапуск и работу в фоне.</string>
@@ -487,7 +492,7 @@
     <string name="bg_vendor_none">Для этого устройства дополнительные ограничения не известны.</string>
     <string name="bg_blocked">При последнем подключении зарядки Android не дал запустить запись в фоне. Откройте приложение во время зарядки или отключите оптимизацию батареи.</string>
     <string name="onb_title">Реальные данные о зарядке — с честными пометками</string>
-    <string name="onb_body">У каждого числа видно, откуда оно и насколько ему можно доверять. Если телефон чего-то не сообщает, вы увидите «Нет данных», а не выдуманное значение.</string>
+    <string name="onb_body">У каждого числа видно, откуда оно и насколько ему можно доверять. Если телефон чего-то не сообщает, вы увидите «Недоступно», а не выдуманное значение.</string>
     <string name="onb_battery_side">Мощность меряется на стороне батареи</string>
     <string name="onb_battery_side_body">Android сообщает ток в батарею, а не выход зарядного. Входная мощность зарядки доступна только с USB-C тестером или привилегированным доступом.</string>
     <string name="onb_probe">Проверяем, что сообщает телефон…</string>

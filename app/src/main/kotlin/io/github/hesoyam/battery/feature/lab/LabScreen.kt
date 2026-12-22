@@ -1,44 +1,38 @@
 package io.github.hesoyam.battery.feature.lab
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.ElectricalServices
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.ShowChart
+import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Troubleshoot
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hesoyam.battery.R
+import io.github.hesoyam.battery.designsystem.component.GroupPanel
 import io.github.hesoyam.battery.designsystem.component.Hairline
 import io.github.hesoyam.battery.designsystem.component.KeyValueRow
 import io.github.hesoyam.battery.designsystem.component.Panel
 import io.github.hesoyam.battery.designsystem.component.SectionLabel
+import io.github.hesoyam.battery.designsystem.component.Space
 import io.github.hesoyam.battery.designsystem.component.TrustTag
 import io.github.hesoyam.battery.designsystem.theme.AppTheme
 import io.github.hesoyam.battery.model.CurrentSign
@@ -46,7 +40,9 @@ import io.github.hesoyam.battery.model.CurrentUnit
 import io.github.hesoyam.battery.model.MetricSupport
 import io.github.hesoyam.battery.privileged.ShizukuManager
 import io.github.hesoyam.battery.ui.Fmt
+import io.github.hesoyam.battery.ui.NavRow
 import io.github.hesoyam.battery.ui.ScreenList
+import io.github.hesoyam.battery.ui.SwitchRow
 import io.github.hesoyam.battery.ui.color
 import io.github.hesoyam.battery.ui.label
 
@@ -68,15 +64,15 @@ fun LabScreen(
     }
     var showExtras by remember { mutableStateOf(false) }
     ScreenList(title = stringResource(R.string.lab_title)) {
-        item(key = "intro") { Text(stringResource(R.string.lab_intro), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary, modifier = Modifier.padding(horizontal = 4.dp)) }
+        item(key = "intro") { Text(stringResource(R.string.lab_intro), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary) }
         item(key = "tools") {
-            Panel(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 6.dp)) {
-                ToolRow(Icons.Rounded.ShowChart, stringResource(R.string.lab_live), onOpenLive)
-                ToolRow(Icons.Rounded.BarChart, stringResource(R.string.lab_analyzer), onOpenAnalyzer)
-                ToolRow(Icons.Rounded.ElectricalServices, stringResource(R.string.lab_chargers), onOpenChargers)
-                ToolRow(Icons.Rounded.Troubleshoot, stringResource(R.string.lab_diagnostics), onOpenDiagnostics)
-                ToolRow(Icons.Rounded.PhoneAndroid, stringResource(R.string.lab_device), onOpenDevice)
-                ToolRow(Icons.Rounded.FileDownload, stringResource(R.string.lab_export), onOpenSettings)
+            GroupPanel {
+                NavRow(stringResource(R.string.lab_live), onOpenLive, icon = Icons.AutoMirrored.Rounded.ShowChart)
+                NavRow(stringResource(R.string.lab_analyzer), onOpenAnalyzer, icon = Icons.Rounded.BarChart)
+                NavRow(stringResource(R.string.lab_chargers), onOpenChargers, icon = Icons.Rounded.ElectricalServices)
+                NavRow(stringResource(R.string.lab_diagnostics), onOpenDiagnostics, icon = Icons.Rounded.Troubleshoot)
+                NavRow(stringResource(R.string.lab_device), onOpenDevice, icon = Icons.Rounded.PhoneAndroid)
+                NavRow(stringResource(R.string.lab_export), onOpenSettings, icon = Icons.Rounded.FileDownload)
             }
         }
         val r = state.reading
@@ -88,15 +84,15 @@ fun LabScreen(
                     SectionLabel(stringResource(R.string.lab_raw))
                     Text(stringResource(R.string.lab_raw_hint), style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
                     Spacer(Modifier.height(6.dp))
-                    KeyValueRow("BATTERY_PROPERTY_CURRENT_NOW", raw.currentNow.toString(), mono = true, detail = stringResource(R.string.lab_normalized) + ": " + (snap.batteryCurrentMa.value?.let { "${Fmt.ma(it)} ${Fmt.u.ma}" } ?: "—"))
+                    KeyValueRow("BATTERY_PROPERTY_CURRENT_NOW", rawText(raw.currentNow), mono = true, detail = stringResource(R.string.lab_normalized) + ": " + (snap.batteryCurrentMa.value?.let { "${Fmt.ma(it)} ${Fmt.u.ma}" } ?: "—"))
                     Hairline()
-                    KeyValueRow("BATTERY_PROPERTY_CURRENT_AVERAGE", raw.currentAverage.toString(), mono = true)
+                    KeyValueRow("BATTERY_PROPERTY_CURRENT_AVERAGE", rawText(raw.currentAverage), mono = true)
                     Hairline()
-                    KeyValueRow("BATTERY_PROPERTY_CHARGE_COUNTER", raw.chargeCounter.toString(), mono = true)
+                    KeyValueRow("BATTERY_PROPERTY_CHARGE_COUNTER", rawText(raw.chargeCounter.toLong()), mono = true)
                     Hairline()
-                    KeyValueRow("BATTERY_PROPERTY_ENERGY_COUNTER", raw.energyCounter.toString(), mono = true)
+                    KeyValueRow("BATTERY_PROPERTY_ENERGY_COUNTER", rawText(raw.energyCounter), mono = true)
                     Hairline()
-                    KeyValueRow("BATTERY_PROPERTY_CAPACITY", raw.capacityProperty.toString(), mono = true)
+                    KeyValueRow("BATTERY_PROPERTY_CAPACITY", rawText(raw.capacityProperty.toLong()), mono = true)
                     Hairline()
                     KeyValueRow("EXTRA_VOLTAGE", raw.voltageExtra.toString(), mono = true)
                     Hairline()
@@ -124,14 +120,14 @@ fun LabScreen(
                     KeyValueRow(
                         stringResource(R.string.lab_cap_unit),
                         stringResource(when (c.currentUnit) { CurrentUnit.MICROAMPERE -> R.string.lab_unit_ua; CurrentUnit.MILLIAMPERE -> R.string.lab_unit_ma; CurrentUnit.UNKNOWN -> R.string.lab_unit_unknown }),
+                        detail = stringResource(c.currentUnitConfidence.label()),
                     )
-                    TrustTag(stringResource(c.currentUnitConfidence.label()), c.currentUnitConfidence.color(p))
                     Hairline()
                     KeyValueRow(
                         stringResource(R.string.lab_cap_sign),
                         stringResource(when (c.currentSign) { CurrentSign.STANDARD -> R.string.lab_sign_standard; CurrentSign.INVERTED -> R.string.lab_sign_inverted; CurrentSign.UNKNOWN -> R.string.lab_sign_unknown }),
+                        detail = stringResource(c.currentSignConfidence.label()),
                     )
-                    TrustTag(stringResource(c.currentSignConfidence.label()), c.currentSignConfidence.color(p))
                     Hairline()
                     listOf(
                         R.string.dev_current_now to c.currentNow, R.string.dev_current_avg to c.currentAverage, R.string.dev_charge_counter to c.chargeCounter,
@@ -151,9 +147,9 @@ fun LabScreen(
             }
         }
         item(key = "recording") {
-            Panel(Modifier.fillMaxWidth()) {
+            GroupPanel {
                 SwitchRow(stringResource(R.string.lab_high_res), stringResource(R.string.lab_high_res_body), state.settings.highResolutionRecording, vm::setHighRes)
-                Hairline()
+                Hairline(Modifier.padding(horizontal = Space.panel))
                 SwitchRow(stringResource(R.string.lab_wakelock), stringResource(R.string.lab_wakelock_body), state.settings.wakeLockWhileCharging, vm::setWakeLock)
             }
         }
@@ -187,36 +183,16 @@ fun LabScreen(
     }
 }
 
+/** Raw values stay raw, except the platform's "not supported" markers, which are unreadable as numbers. */
+private fun rawText(v: Long): String = when (v) {
+    Long.MIN_VALUE -> "Long.MIN_VALUE"
+    Int.MIN_VALUE.toLong() -> "Int.MIN_VALUE"
+    else -> v.toString()
+}
+
 private fun MetricSupport.label(): Int = when (this) {
     MetricSupport.SUPPORTED -> R.string.lab_cap_supported
     MetricSupport.UNSUPPORTED -> R.string.lab_cap_unsupported
     MetricSupport.STATIC_VALUE -> R.string.lab_cap_static
     MetricSupport.UNTESTED -> R.string.lab_cap_untested
-}
-
-@Composable
-private fun ToolRow(icon: ImageVector, label: String, onClick: () -> Unit) {
-    val p = AppTheme.palette
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = p.accent)
-        Spacer(Modifier.width(14.dp))
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = p.textTertiary)
-    }
-}
-
-@Composable
-fun SwitchRow(title: String, body: String?, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
-    val p = AppTheme.palette
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) p.textPrimary else p.textTertiary)
-            if (body != null) Text(body, style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
-        }
-        Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
-    }
 }

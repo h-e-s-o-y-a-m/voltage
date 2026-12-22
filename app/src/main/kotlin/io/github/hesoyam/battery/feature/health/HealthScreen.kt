@@ -1,12 +1,15 @@
 package io.github.hesoyam.battery.feature.health
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,12 +17,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.hesoyam.battery.R
 import io.github.hesoyam.battery.data.provider.BatteryReading
@@ -51,12 +55,12 @@ import io.github.hesoyam.battery.ui.ScreenList
 import io.github.hesoyam.battery.ui.color
 import io.github.hesoyam.battery.ui.durationText
 import io.github.hesoyam.battery.ui.label
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class HealthUiState(
     val assessment: HealthAssessment = HealthCalculator.assess(emptyList(), null),
@@ -94,21 +98,39 @@ fun HealthScreen(onOpenSettings: () -> Unit, vm: HealthViewModel = hiltViewModel
     ScreenList(title = stringResource(R.string.health_title)) {
         item(key = "main") {
             Panel(Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(a.healthPercent?.let { Fmt.d(it, 0) } ?: "—", style = AppTheme.numbers.hero, color = if (a.healthPercent != null) p.textPrimary else p.textTertiary)
-                    Text(" %", style = AppTheme.numbers.large, color = p.textTertiary, modifier = Modifier.androidPad())
+                if (a.level == ReliabilityLevel.INSUFFICIENT) {
+                    // Nothing to show yet: say how far the estimate is instead of an empty "— %".
+                    Text(stringResource(R.string.health_collecting_title), style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        repeat(HealthCalculator.MIN_ESTIMATES) { i ->
+                            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(if (i < a.estimateCount) p.accent else p.surface3))
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.health_collecting_body, a.estimateCount, HealthCalculator.MIN_ESTIMATES), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary)
+                    if (!state.detailedRecording) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.health_recording_needed), style = MaterialTheme.typography.bodyMedium, color = p.warm)
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.weight(1f)) {
+                            Text(a.healthPercent?.let { Fmt.d(it, 0) } ?: "—", style = AppTheme.numbers.hero, modifier = Modifier.alignByBaseline())
+                            Spacer(Modifier.width(6.dp))
+                            Text("%", style = AppTheme.numbers.large, color = p.textTertiary, modifier = Modifier.alignByBaseline())
+                        }
+                        TrustTag(stringResource(Confidence.ESTIMATED.label()), Confidence.ESTIMATED.color(p))
+                    }
+                    Text(stringResource(R.string.health_of_design), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary)
                 }
-                Text(stringResource(R.string.health_of_design), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary)
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TrustTag(stringResource(if (a.level == ReliabilityLevel.INSUFFICIENT) Confidence.UNKNOWN.label() else Confidence.ESTIMATED.label()), (if (a.level == ReliabilityLevel.INSUFFICIENT) Confidence.UNKNOWN else Confidence.ESTIMATED).color(p))
-                    Spacer(Modifier.height(0.dp))
-                }
+                Spacer(Modifier.height(16.dp))
+                Hairline()
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth()) {
                     MetricCell(stringResource(R.string.health_estimated_capacity), a.estimatedCapacityMah?.let { Fmt.mah(it) }, Fmt.u.mah, Modifier.weight(1f), missingText = stringResource(R.string.collecting))
                     MetricCell(
-                        stringResource(R.string.health_design_capacity), state.design?.mah?.toString(), Fmt.u.mah, Modifier.weight(1f), missingText = na,
+                        stringResource(R.string.health_design_capacity), state.design?.let { Fmt.mah(it.mah.toDouble()) }, Fmt.u.mah, Modifier.weight(1f), missingText = na,
                         footnote = state.design?.let { stringResource(R.string.health_design_source, stringResource(it.source.label())) },
                     )
                 }
@@ -127,15 +149,6 @@ fun HealthScreen(onOpenSettings: () -> Unit, vm: HealthViewModel = hiltViewModel
                 )
             }
         }
-        if (a.level == ReliabilityLevel.INSUFFICIENT) {
-            item(key = "collect") {
-                InfoState(
-                    Icons.Rounded.HourglassTop, stringResource(R.string.health_collecting_title),
-                    stringResource(R.string.health_collecting_body, a.estimateCount, HealthCalculator.MIN_ESTIMATES) +
-                        if (!state.detailedRecording) "\n\n" + stringResource(R.string.health_recording_needed) else "",
-                )
-            }
-        }
         if (state.design == null) {
             item(key = "design") { InfoState(Icons.Rounded.Straighten, stringResource(R.string.health_design_capacity), stringResource(R.string.health_design_missing), actionLabel = stringResource(R.string.health_design_set), onAction = onOpenSettings) }
         }
@@ -144,8 +157,8 @@ fun HealthScreen(onOpenSettings: () -> Unit, vm: HealthViewModel = hiltViewModel
                 Panel(Modifier.fillMaxWidth()) {
                     SectionLabel(stringResource(R.string.health_history))
                     LineChart(
-                        listOf(ChartSeries(state.estimates.map { ChartPoint(it.timestamp, it.capacityMah) }, p.accent, fill = false, formatter = { Fmt.mah(it) + " " + Fmt.u.mah })),
-                        height = 150.dp, yMinFloor = null, xLabel = { Fmt.date(it) }, description = stringResource(R.string.health_history), maxGapMs = Long.MAX_VALUE,
+                        listOf(ChartSeries(state.estimates.map { ChartPoint(it.timestamp, it.capacityMah) }, p.accent, fill = false, formatter = { Fmt.mah(it) + " " + Fmt.u.mah }, axisFormatter = { Fmt.mah(it) })),
+                        height = 150.dp, yInclude = null, xLabel = { Fmt.date(it) }, description = stringResource(R.string.health_history), maxGapMs = Long.MAX_VALUE,
                     )
                     Spacer(Modifier.height(8.dp))
                     KeyValueRow(stringResource(R.string.health_degradation), a.degradationPercentPerYear?.let { Fmt.signed(it, 1) + " %" } ?: stringResource(R.string.health_degradation_none))
@@ -175,7 +188,7 @@ fun HealthScreen(onOpenSettings: () -> Unit, vm: HealthViewModel = hiltViewModel
             }
         }
         item(key = "method") {
-            Panel(Modifier.fillMaxWidth(), tone = 2) {
+            Panel(Modifier.fillMaxWidth(), tone = 0) {
                 SectionLabel(stringResource(R.string.health_method))
                 Text(stringResource(R.string.health_method_body), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary)
                 Spacer(Modifier.height(10.dp))
@@ -185,5 +198,3 @@ fun HealthScreen(onOpenSettings: () -> Unit, vm: HealthViewModel = hiltViewModel
         }
     }
 }
-
-private fun Modifier.androidPad(): Modifier = this.then(Modifier.padding(bottom = 12.dp))

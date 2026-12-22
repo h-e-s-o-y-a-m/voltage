@@ -16,6 +16,8 @@ import io.github.hesoyam.battery.model.ChargingSession
 import io.github.hesoyam.battery.model.PowerSource
 import io.github.hesoyam.battery.model.RecordingQuality
 import io.github.hesoyam.battery.model.SessionStats
+import io.github.hesoyam.battery.domain.estimate.TimeEstimator
+import io.github.hesoyam.battery.domain.estimate.TimeForecast
 import org.junit.Test
 
 class AnalyticsTest {
@@ -58,6 +60,14 @@ class AnalyticsTest {
         val session = (0..120).map { sample(it * 60_000L, level = 20 + it / 2) } // 30 %/h
         val bands = PowerCurveAnalyzer.ratePerLevelBand(listOf(session, session))
         assertThat(bands[5]).isWithin(1e-6).of(30.0)
+    }
+
+    @Test fun `full charges teach every band up to 100 percent`() {
+        val session = (0..160).map { sample(it * 60_000L, level = 20 + it / 2) } // 30 %/h, reaches 100 %
+        val bands = PowerCurveAnalyzer.ratePerLevelBand(listOf(session, session))
+        assertThat(bands[19]).isWithin(1e-6).of(30.0)
+        val forecast = TimeEstimator.timeToFull(50, null, null, null, null, bands)
+        assertThat(forecast!!.method).isEqualTo(TimeForecast.Method.LEARNED_CURVE)
     }
 
     @Test fun `thermal slowdown insight`() {

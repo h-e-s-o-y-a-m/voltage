@@ -32,9 +32,7 @@ fun AnalyzerScreen(onBack: () -> Unit, vm: AnalyzerViewModel = hiltViewModel()) 
         item(key = "intro") { Text(stringResource(R.string.an_intro), style = MaterialTheme.typography.bodyMedium, color = p.textSecondary) }
         if (model.levelCurve.isEmpty() && model.temperatureCurve.isEmpty()) {
             item(key = "empty") {
-                Panel(Modifier.fillMaxWidth()) {
-                    InfoState(Icons.Rounded.Insights, stringResource(R.string.an_empty_title), stringResource(R.string.an_empty_body))
-                }
+                InfoState(Icons.Rounded.Insights, stringResource(R.string.an_empty_title), stringResource(R.string.an_empty_body))
             }
             return@ScreenList
         }
@@ -79,11 +77,11 @@ private fun CurvePanel(title: String, bins: List<Bin>, samples: Int, color: andr
             color = color,
             modifier = Modifier.fillMaxWidth(),
             height = 180.dp,
-            valueFormatter = { Fmt.d(it, 1) + " " + Fmt.u.w },
+            valueFormatter = { Fmt.tick(it) + " " + Fmt.u.w },
             description = title,
         )
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.an_samples, samples.toString()), style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
+        Text(stringResource(R.string.an_samples, Fmt.mah(samples.toDouble())), style = MaterialTheme.typography.bodySmall, color = p.textTertiary)
     }
 }
 

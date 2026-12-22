@@ -1,5 +1,6 @@
 package io.github.hesoyam.battery.feature.sessions
 
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
@@ -7,12 +8,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +41,7 @@ import io.github.hesoyam.battery.designsystem.chart.BinChart
 import io.github.hesoyam.battery.designsystem.chart.ChartPoint
 import io.github.hesoyam.battery.designsystem.chart.ChartSeries
 import io.github.hesoyam.battery.designsystem.chart.LineChart
+import io.github.hesoyam.battery.designsystem.component.ChartLegend
 import io.github.hesoyam.battery.designsystem.component.Hairline
 import io.github.hesoyam.battery.designsystem.component.InfoState
 import io.github.hesoyam.battery.designsystem.component.KeyValueRow
@@ -60,7 +64,7 @@ fun SessionDetailScreen(id: Long, onBack: () -> Unit, vm: SessionDetailViewModel
     val context = LocalContext.current
     var confirmDelete by remember { mutableStateOf(false) }
     val na = stringResource(R.string.not_available)
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri -> uri?.let { vm.exportSamples(context, it) } }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri -> uri?.let { target -> vm.exportSamples(context, target) { ok -> Toast.makeText(context, if (ok) R.string.set_export_done else R.string.set_export_failed, Toast.LENGTH_SHORT).show() } } }
 
     ScreenList(
         title = stringResource(R.string.session_title),
@@ -95,10 +99,11 @@ fun SessionDetailScreen(id: Long, onBack: () -> Unit, vm: SessionDetailViewModel
             item(key = "power") {
                 Panel(Modifier.fillMaxWidth()) {
                     SectionLabel(stringResource(R.string.session_power_chart))
+                    ChartLegend(listOf(stringResource(R.string.live_power) to p.charge, stringResource(R.string.live_temperature) to p.warm))
                     LineChart(
                         listOf(
-                            ChartSeries(samples.map { ChartPoint(it.timestamp, it.powerW?.takeIf { w -> w > 0 }) }, p.charge, formatter = { Fmt.watts(it) + " " + Fmt.u.w }),
-                            ChartSeries(samples.map { ChartPoint(it.timestamp, it.temperatureC) }, p.warm, fill = false, secondary = true, formatter = { Fmt.temp(it) + "°" }),
+                            ChartSeries(samples.map { ChartPoint(it.timestamp, it.powerW?.takeIf { w -> w > 0 }) }, p.charge, formatter = { Fmt.watts(it) + " " + Fmt.u.w }, axisFormatter = { Fmt.tick(it) + " " + Fmt.u.w }),
+                            ChartSeries(samples.map { ChartPoint(it.timestamp, it.temperatureC) }, p.warm, fill = false, secondary = true, formatter = { Fmt.temp(it) + "°" }, axisFormatter = { Fmt.tick(it) + "°" }),
                         ),
                         xLabel = { Fmt.time(it) }, description = stringResource(R.string.session_power_chart),
                     )
@@ -107,14 +112,14 @@ fun SessionDetailScreen(id: Long, onBack: () -> Unit, vm: SessionDetailViewModel
             item(key = "level") {
                 Panel(Modifier.fillMaxWidth()) {
                     SectionLabel(stringResource(R.string.session_level_chart))
-                    LineChart(listOf(ChartSeries(samples.map { ChartPoint(it.timestamp, it.levelPercent.toDouble()) }, p.normal, formatter = { Fmt.d(it, 0) + "%" })), height = 130.dp, xLabel = { Fmt.time(it) }, description = stringResource(R.string.session_level_chart))
+                    LineChart(listOf(ChartSeries(samples.map { ChartPoint(it.timestamp, it.levelPercent.toDouble()) }, p.normal, formatter = { Fmt.d(it, 0) + "%" })), height = 140.dp, yInclude = null, xLabel = { Fmt.time(it) }, description = stringResource(R.string.session_level_chart))
                 }
             }
             if (state.curve.size >= 3) {
                 item(key = "curve") {
                     Panel(Modifier.fillMaxWidth()) {
                         SectionLabel(stringResource(R.string.session_curve))
-                        BinChart(state.curve.map { Bin("${it.from.toInt()}%", it.medianPowerW, it.p90PowerW) }, p.charge, valueFormatter = { Fmt.d(it, 0) + " " + Fmt.u.w }, description = stringResource(R.string.session_curve))
+                        BinChart(state.curve.map { Bin("${it.from.toInt()}%", it.medianPowerW, it.p90PowerW) }, p.charge, valueFormatter = { Fmt.tick(it) + " " + Fmt.u.w }, description = stringResource(R.string.session_curve))
                     }
                 }
             }
@@ -176,14 +181,16 @@ fun SessionDetailScreen(id: Long, onBack: () -> Unit, vm: SessionDetailViewModel
 
 @Composable
 private fun ChargerPicker(state: SessionUiState, vm: SessionDetailViewModel) {
-    val p = AppTheme.palette
     var open by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     val current = state.chargers.firstOrNull { it.id == state.session?.chargerProfileId }
     Panel(Modifier.fillMaxWidth()) {
         SectionLabel(stringResource(R.string.session_charger))
-        TextButton(onClick = { open = true }) { Text(current?.name ?: stringResource(R.string.session_charger_none), color = p.accent) }
+        FilledTonalButton(onClick = { open = true }) {
+            Text(current?.name ?: stringResource(R.string.session_charger_none))
+            Icon(Icons.Rounded.ArrowDropDown, null)
+        }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.session_charger_none)) }, onClick = { open = false; vm.setCharger(null) })
             state.chargers.forEach { c -> DropdownMenuItem(text = { Text(c.name) }, onClick = { open = false; vm.setCharger(c.id) }) }

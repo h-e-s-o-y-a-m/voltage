@@ -20,6 +20,7 @@ unit_ma	mA	мА
 unit_mah	mAh	мА·ч
 unit_wh	Wh	Вт·ч
 unit_c	°C	°C
+unit_s	s	с
 unit_pct_h	%/h	%/ч
 duration_hm	%1$d h %2$d min	%1$d ч %2$d мин
 duration_m	%1$d min	%1$d мин

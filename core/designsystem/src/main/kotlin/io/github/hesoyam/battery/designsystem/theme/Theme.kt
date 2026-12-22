@@ -3,7 +3,9 @@ package io.github.hesoyam.battery.designsystem.theme
 import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -42,25 +44,7 @@ fun AppTheme(dark: Boolean = isSystemInDarkTheme(), reduceMotionOverride: Boolea
     val reduceMotion = reduceMotionOverride ?: remember(context) {
         runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
     }
-    val scheme = if (dark) {
-        darkColorScheme(
-            primary = palette.accent, onPrimary = palette.onAccent, primaryContainer = palette.accentDim, onPrimaryContainer = palette.textPrimary,
-            secondary = palette.estimated, background = palette.background, onBackground = palette.textPrimary,
-            surface = palette.surface1, onSurface = palette.textPrimary, surfaceVariant = palette.surface2, onSurfaceVariant = palette.textSecondary,
-            surfaceContainer = palette.surface1, surfaceContainerHigh = palette.surface2, surfaceContainerHighest = palette.surface3,
-            surfaceContainerLow = palette.surface1, surfaceContainerLowest = palette.background,
-            outline = palette.outline, outlineVariant = palette.divider, error = palette.danger,
-        )
-    } else {
-        lightColorScheme(
-            primary = palette.accent, onPrimary = palette.onAccent, primaryContainer = palette.accentDim, onPrimaryContainer = palette.textPrimary,
-            secondary = palette.estimated, background = palette.background, onBackground = palette.textPrimary,
-            surface = palette.surface1, onSurface = palette.textPrimary, surfaceVariant = palette.surface2, onSurfaceVariant = palette.textSecondary,
-            surfaceContainer = palette.surface1, surfaceContainerHigh = palette.surface2, surfaceContainerHighest = palette.surface3,
-            surfaceContainerLow = palette.surface1, surfaceContainerLowest = palette.background,
-            outline = palette.outline, outlineVariant = palette.divider, error = palette.danger,
-        )
-    }
+    val scheme = remember(palette) { palette.toColorScheme() }
     CompositionLocalProvider(LocalPalette provides palette, LocalNumbers provides Numbers, LocalReduceMotion provides reduceMotion) {
         MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes) {
             // Default text colour without relying on a Surface/Scaffold ancestor.
@@ -68,3 +52,17 @@ fun AppTheme(dark: Boolean = isSystemInDarkTheme(), reduceMotionOverride: Boolea
         }
     }
 }
+
+/** Every role Material components read by default, so none of them falls back to the stock purple. */
+private fun Palette.toColorScheme(): ColorScheme = (if (isDark) darkColorScheme() else lightColorScheme()).copy(
+    primary = accent, onPrimary = onAccent, primaryContainer = accentDim, onPrimaryContainer = accent, inversePrimary = accentDim,
+    secondary = estimated, onSecondary = background, secondaryContainer = surface3, onSecondaryContainer = textPrimary,
+    tertiary = normal, onTertiary = background, tertiaryContainer = surface3, onTertiaryContainer = textPrimary,
+    background = background, onBackground = textPrimary, surface = surface1, onSurface = textPrimary,
+    surfaceVariant = surface2, onSurfaceVariant = textSecondary, surfaceTint = Color.Transparent,
+    surfaceDim = background, surfaceBright = surface3,
+    surfaceContainerLowest = background, surfaceContainerLow = surface1, surfaceContainer = surface1,
+    surfaceContainerHigh = surface2, surfaceContainerHighest = surface3,
+    inverseSurface = textPrimary, inverseOnSurface = background,
+    outline = textTertiary, outlineVariant = outline, error = danger, onError = background,
+)

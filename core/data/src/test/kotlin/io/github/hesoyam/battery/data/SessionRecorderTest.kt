@@ -125,4 +125,30 @@ class SessionRecorderTest {
         assertThat(lines).hasSize(2)
         assertThat(lines[0]).contains("start")
     }
+
+    @Test fun recordingSurvivesDeletionOfTheOpenSession() = runTest {
+        val id = recorder.onPlugged(Fixtures.sample(0, 30), RecordingQuality.DETAILED)
+        db.sessions().delete(id)
+        recorder.record(Fixtures.sample(60_000, 31), id)
+        recorder.flush()
+        assertThat(db.samples().count()).isEqualTo(0)
+    }
+
+    @Test fun counterThatDidNotRiseIsNotReportedAsCounterBased() = runTest {
+        val id = recorder.onPlugged(Fixtures.sample(0, 30, counter = 2_000), RecordingQuality.DETAILED)
+        recorder.record(Fixtures.sample(60_000, 31, counter = 1_990), id)
+        recorder.onUnplugged(Fixtures.sample(120_000, 32, counter = 1_980))
+        assertThat(db.sessions().get(id)!!.usedChargeCounter).isFalse()
+    }
+
+    @Test fun restoredSessionsAreNeverLeftOpen() = runTest {
+        val id = recorder.onPlugged(Fixtures.sample(0, 30), RecordingQuality.DETAILED)
+        recorder.record(Fixtures.sample(60_000, 31), id, flushEveryMs = 0)
+        val export = ExportService(db)
+        val out = ByteArrayOutputStream()
+        export.writeBackup(out, "test")
+        export.restore(ByteArrayInputStream(out.toByteArray()))
+        assertThat(db.sessions().open()).isNull()
+        assertThat(db.sessions().all().single().endTime).isEqualTo(60_000)
+    }
 }

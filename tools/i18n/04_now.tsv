@@ -8,6 +8,7 @@ now_voltage	Battery voltage	Напряжение батареи
 now_current	Battery current	Ток батареи
 now_temperature	Temperature	Температура
 now_rate	Charge rate	Скорость заряда
+now_rate_out	Discharge rate	Скорость разряда
 now_full_in	Full in %1$s	До полной %1$s
 now_empty_in	About %1$s left	Осталось около %1$s
 now_eta_system	Android estimate	Оценка Android

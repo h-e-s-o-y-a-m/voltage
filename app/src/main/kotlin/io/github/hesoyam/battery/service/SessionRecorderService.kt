@@ -80,7 +80,7 @@ class SessionRecorderService : LifecycleService() {
             stopSelf()
             return
         }
-        val sessionId = recorder.openSessionId() ?: recorder.onPlugged(firstSample, RecordingQuality.DETAILED)
+        var sessionId = recorder.openSessionId() ?: recorder.onPlugged(firstSample, RecordingQuality.DETAILED)
         recorder.markDetailed(sessionId)
         val tracker = AlertTracker(firstSample.levelPercent, firstSample.timestamp)
         var lastNotif = 0L
@@ -99,6 +99,7 @@ class SessionRecorderService : LifecycleService() {
                 stopSelf()
                 return@collect
             }
+            sessionId = recorder.ensureSession(sessionId, sample)
             recorder.record(sample, sessionId)
             val now = snap.timestamp
             val cfg = settings.current()

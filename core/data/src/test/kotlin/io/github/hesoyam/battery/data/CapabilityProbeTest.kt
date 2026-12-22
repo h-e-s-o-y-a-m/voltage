@@ -12,7 +12,10 @@ import io.github.hesoyam.battery.model.CurrentSign
 import io.github.hesoyam.battery.model.CurrentUnit
 import io.github.hesoyam.battery.model.DeviceCapabilities
 import io.github.hesoyam.battery.model.MetricSupport
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
@@ -59,6 +62,19 @@ class CapabilityProbeTest {
         val caps = repo.analyze(readings, base)
         assertThat(caps.currentUnit).isEqualTo(CurrentUnit.MILLIAMPERE)
         assertThat(caps.currentSign).isEqualTo(CurrentSign.STANDARD)
+    }
+
+    @Test fun currentThatLooksStaticDuringProbeRecoversOnceItChanges() = runTest {
+        // Some gauges refresh slower than the 4 s probe, so all eight probe readings are equal.
+        val learner = CapabilityRepository(context, BatteryReader(context), DesignCapacityReader(context))
+        val probed = learner.analyze((0 until 8).map { Fixtures.raw(ts = it * 500L, plugged = 0, status = BatteryManager.BATTERY_STATUS_DISCHARGING, currentNow = -350_000) }, base)
+        assertThat(probed.currentNow).isEqualTo(MetricSupport.STATIC_VALUE)
+        learner.replaceForTest(probed)
+        listOf(-350_000L, -420_000L).forEach {
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(11))
+            learner.learn(Fixtures.raw(plugged = 0, status = BatteryManager.BATTERY_STATUS_DISCHARGING, currentNow = it))
+        }
+        assertThat(learner.capabilities.value.currentNow).isEqualTo(MetricSupport.SUPPORTED)
     }
 }
 
