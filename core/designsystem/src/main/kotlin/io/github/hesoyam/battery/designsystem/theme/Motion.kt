@@ -2,6 +2,7 @@ package io.github.hesoyam.battery.designsystem.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 
 /**
@@ -20,11 +21,14 @@ object Motion {
     /** Material 3 "emphasized accelerate": things that leave. */
     val Exit = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
-    /** Gentle at both ends. The back gesture scrubs this curve by hand, and a steep start would make it jump. */
+    /** Gentle at both ends. */
     val Page = CubicBezierEasing(0.35f, 0f, 0.15f, 1f)
 
     /** A page sliding over the screen it was opened from, or off it. */
     fun <T> page(): FiniteAnimationSpec<T> = tween(340, 0, Page)
+
+    /** The same page under a finger: it has to keep pace with the gesture. */
+    fun <T> drag(): FiniteAnimationSpec<T> = tween(340, 0, LinearEasing)
 
     fun <T> enter(durationMs: Int = MEDIUM, delayMs: Int = 0): FiniteAnimationSpec<T> = tween(durationMs, delayMs, Enter)
     fun <T> exit(durationMs: Int = SHORT): FiniteAnimationSpec<T> = tween(durationMs, 0, Exit)

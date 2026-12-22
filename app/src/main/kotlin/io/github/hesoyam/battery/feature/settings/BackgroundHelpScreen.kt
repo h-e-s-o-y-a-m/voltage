@@ -63,9 +63,10 @@ fun BackgroundHelpScreen(onBack: () -> Unit, vm: BackgroundHelpViewModel = hiltV
     val context = LocalContext.current
     val p = AppTheme.palette
     val blocked by vm.startBlocked.collectAsStateWithLifecycle()
-    var ignoring by remember { mutableStateOf(false) }
+    fun exempt() = context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+    var ignoring by remember { mutableStateOf(exempt()) }
     LifecycleResumeEffect(Unit) {
-        ignoring = context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+        ignoring = exempt()
         onPauseOrDispose { }
     }
     ScreenList(title = stringResource(R.string.bg_title), onBack = onBack) {

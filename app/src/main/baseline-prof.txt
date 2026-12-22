@@ -1,0 +1,4 @@
+# Compiled ahead of time on install or in the background, so first transitions do not run interpreted.
+Lio/github/hesoyam/battery/**;
+HSPLio/github/hesoyam/battery/**->**(**)**
+HSPLandroidx/navigation/**->**(**)**

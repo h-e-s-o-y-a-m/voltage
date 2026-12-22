@@ -70,10 +70,12 @@ fun SettingsScreen(onBack: () -> Unit, onOpenBackgroundHelp: () -> Unit, vm: Set
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
-    var notificationsAllowed by remember { mutableStateOf(true) }
+    fun allowed() = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    // Known before the first frame: "resumed" comes only after the page has slid in, and a row added then makes it jump.
+    var notificationsAllowed by remember { mutableStateOf(allowed()) }
     LifecycleResumeEffect(Unit) {
-        notificationsAllowed = Build.VERSION.SDK_INT < 33 ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        notificationsAllowed = allowed()
         onPauseOrDispose { }
     }
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notificationsAllowed = it }

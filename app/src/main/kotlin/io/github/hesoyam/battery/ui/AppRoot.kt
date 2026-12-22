@@ -1,12 +1,17 @@
 package io.github.hesoyam.battery.ui
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.TextAutoSize
@@ -23,21 +28,31 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.rememberLifecycleOwner
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -102,41 +117,70 @@ fun AppRoot(settings: AppSettings) {
 }
 
 /**
- * The four tabs with their bar are one destination, and everything else opens as a page over it. The
- * page covers the bar too, so nothing under it has to move while it comes and goes.
+ * The four tabs with their bar stay composed all the time, and everything else opens as a page over
+ * them. Rebuilding a tab takes several frames, which made every return start with a hitch.
  */
 @Composable
 private fun MainNavigation() {
     val nav = rememberNavController()
     val back: () -> Unit = { nav.popBackStack() }
     val reduce = AppTheme.reduceMotion
-    NavHost(
-        navController = nav,
-        startDestination = Routes.HOME,
-        enterTransition = { if (reduce) fadeIn(Motion.enter()) else slideInHorizontally(Motion.page()) { it } },
-        exitTransition = { fadeOut(Motion.page(), targetAlpha = UNDER) },
-        popEnterTransition = { fadeIn(Motion.page(), initialAlpha = UNDER) },
-        popExitTransition = { if (reduce) fadeOut(Motion.enter()) else slideOutHorizontally(Motion.page()) { it } },
-    ) {
-        composable(Routes.HOME) { Tabs(open = { nav.navigate(it) }) }
-        composable(Routes.SETTINGS) { SettingsScreen(onBack = back, onOpenBackgroundHelp = { nav.navigate(Routes.BACKGROUND) }) }
-        composable(Routes.BACKGROUND) { BackgroundHelpScreen(onBack = back) }
-        composable(Routes.LIVE) { LiveMonitorScreen(onBack = back) }
-        composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = back) }
-        composable(Routes.DEVICE) { DeviceInfoScreen(onBack = back) }
-        composable(Routes.ANALYZER) { AnalyzerScreen(onBack = back) }
-        composable(Routes.CHARGERS) { ChargersScreen(onBack = back) }
-        composable(Routes.SESSION, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
-            SessionDetailScreen(id = entry.arguments?.getLong("id") ?: 0, onBack = back)
+    val ground = AppTheme.palette.background
+    val route = nav.currentBackStackEntryAsState().value?.destination?.route
+    val covered = route != null && route != Routes.HOME
+    var visible by remember { mutableStateOf(true) }
+
+    Box(Modifier.fillMaxSize()) {
+        // Under a page the tabs are stopped: no polling, no back handling, nothing for a screen reader.
+        val owner = rememberLifecycleOwner(maxLifecycle = if (covered) Lifecycle.State.CREATED else Lifecycle.State.RESUMED)
+        CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (visible) 1f else 0f }.then(if (covered) Modifier.clearAndSetSemantics {} else Modifier)) {
+                Tabs(open = { nav.navigate(it) })
+            }
         }
-        composable(Routes.COMPARE, arguments = listOf(navArgument("a") { type = NavType.LongType }, navArgument("b") { type = NavType.LongType })) { entry ->
-            CompareScreen(a = entry.arguments?.getLong("a") ?: 0, b = entry.arguments?.getLong("b") ?: 0, onBack = back)
+        NavHost(
+            navController = nav,
+            startDestination = Routes.HOME,
+            enterTransition = { if (reduce) fadeIn(Motion.enter()) else slideInHorizontally(Motion.page()) { it } },
+            exitTransition = { ExitTransition.KeepUntilTransitionsFinished },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { if (reduce) fadeOut(Motion.enter()) else slideOutHorizontally(Motion.page()) { it } },
+            // The back gesture has its own pair. The library default shrinks the page and drops it in one frame.
+            predictivePopEnterTransition = { EnterTransition.None },
+            predictivePopExitTransition = { if (reduce) fadeOut(Motion.enter()) else slideOutHorizontally(Motion.drag()) { it } },
+        ) {
+            // Home itself is only the shade between the tabs and a page. It exists while the tabs can be seen.
+            composable(Routes.HOME) {
+                val shade by transition.animateFloat({ Motion.page() }, label = "shade") { if (it == EnterExitState.Visible) 0f else SHADE }
+                Spacer(Modifier.fillMaxSize().drawBehind { drawRect(ground, alpha = shade) })
+                DisposableEffect(Unit) {
+                    visible = true
+                    onDispose { visible = false }
+                }
+            }
+            fun page(route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable (NavBackStackEntry) -> Unit) = composable(route, arguments) {
+                // Takes the touches that miss its controls, otherwise they would reach the tabs below.
+                Box(Modifier.fillMaxSize().pointerInput(Unit) {}) { content(it) }
+            }
+            page(Routes.SETTINGS) { SettingsScreen(onBack = back, onOpenBackgroundHelp = { nav.navigate(Routes.BACKGROUND) }) }
+            page(Routes.BACKGROUND) { BackgroundHelpScreen(onBack = back) }
+            page(Routes.LIVE) { LiveMonitorScreen(onBack = back) }
+            page(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = back) }
+            page(Routes.DEVICE) { DeviceInfoScreen(onBack = back) }
+            page(Routes.ANALYZER) { AnalyzerScreen(onBack = back) }
+            page(Routes.CHARGERS) { ChargersScreen(onBack = back) }
+            page(Routes.SESSION, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                SessionDetailScreen(id = entry.arguments?.getLong("id") ?: 0, onBack = back)
+            }
+            page(Routes.COMPARE, listOf(navArgument("a") { type = NavType.LongType }, navArgument("b") { type = NavType.LongType })) { entry ->
+                CompareScreen(a = entry.arguments?.getLong("a") ?: 0, b = entry.arguments?.getLong("b") ?: 0, onBack = back)
+            }
         }
     }
 }
 
-/** How far a screen dims while a page lies over it. */
-private const val UNDER = 0.45f
+/** How much of a tab the background hides while a page lies over it. */
+private const val SHADE = 0.55f
 
 @Composable
 private fun Tabs(open: (String) -> Unit) {
@@ -195,6 +239,8 @@ private fun TabHost(nav: NavHostController, barHeight: Dp, open: (String) -> Uni
         startDestination = Routes.NOW,
         enterTransition = { fadeIn(Motion.enter(Motion.MEDIUM, delayMs = 60)) },
         exitTransition = { fadeOut(Motion.exit(90)) },
+        predictivePopEnterTransition = { fadeIn(Motion.enter()) },
+        predictivePopExitTransition = { fadeOut(Motion.enter()) },
     ) {
         fun tab(route: String, content: @Composable () -> Unit) = composable(route) {
             CompositionLocalProvider(LocalBottomBarHeight provides barHeight) { content() }
